@@ -125,3 +125,9 @@ Layout 6: the version, the count, then for each the lasting id, stamina, its col
 end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll and whether it
 is on watch; then the Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed; 5:
 no watch) still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
+
+## Workshop page
+
+The Steam Workshop description is `docs/workshop/description.bbcode` (Steam's BBCode), set on the item when it is created
+([publishing](steam-workshop.md)). steamcmd keeps its line breaks and ends a value at a double quote, so it has none. Its pictures are files in
+`docs/workshop/` linked from `beta` on raw.githubusercontent.com: replacing a file there changes the page with no upload.
