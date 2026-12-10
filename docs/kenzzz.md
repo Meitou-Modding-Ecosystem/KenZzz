@@ -24,6 +24,12 @@ then gets its effects and bar.
 Carrying more than the character can (`Fighter.EncumbranceFactor` below 1) adds 0.3 to an awake activity's share; Exhausted multiplies an
 awake drain by 1.25. Stamina stays between 0 and 100.
 
+## Sleeping in shifts
+
+A squad sharing bedrolls sleeps in turns, so those who slept first keep watch at half the drain. With **Sleep in shifts** (on by default), after
+midnight and before sunrise (hour of day below 12 and not `World.Daytime`), a character at 80 stamina or more that lay in a bed or bedroll
+(not a cage) within the last 6 game hours loses stamina at half its awake rate. It stops at sunrise or once stamina drops below 80.
+
 ## Effects
 
 Status effects follow the shared convention (MeitouClient `docs/modding-status-effects.md`): amounts in `Terms`, penalties as `Scale` so they
@@ -106,13 +112,14 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 | Stamina from a bath | 15 | 0 to 100 |
 | Stamina from a massage | 80 | 0 to 100 |
 | Relief after a bath or massage | 6 | 0 to 24 |
+| Sleep in shifts | on | |
 | Pay for beds | off | |
 | Animals tire | off | |
 
 ## Saves
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 4: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update, whether it slept well and its last rest; then the Sleep when tired option. Older
-layouts (1: id and stamina; 2: no last rest or option; 3: no last rest) still load. A layout newer than the build knows loads as empty, so
-everyone starts rested. A dead character is dropped.
+Layout 5: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
+end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest and its last time in a bed or bedroll; then the
+Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed) still load. A layout
+newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
