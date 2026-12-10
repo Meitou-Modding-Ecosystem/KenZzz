@@ -131,4 +131,3 @@ no watch) still load. A layout newer than the build knows loads as empty, so eve
 The Steam Workshop description is `docs/workshop/description.bbcode` (Steam's BBCode), set on the item when it is created
 ([publishing](steam-workshop.md)). steamcmd keeps its line breaks and ends a value at a double quote, so it has none. Its pictures are files in
 `docs/workshop/` linked from `beta` on raw.githubusercontent.com: replacing a file there changes the page with no upload.
-`shift-camp.png` is a placeholder until a screenshot of a camp sleeping in shifts replaces it.
