@@ -32,6 +32,14 @@ public sealed partial class WorkshopTests
         }
     }
 
+    [Fact]
+    public void The_preview_fits_Steam()
+    {
+        string preview = Path.Combine(Path.GetDirectoryName(DescriptionPath())!, "preview.png");
+
+        Assert.True(new FileInfo(preview).Length < 1024 * 1024, "Steam refuses a preview of 1 MB or more.");
+    }
+
     /// <summary>
     /// The description: docs/workshop/description.bbcode found walking up from the test's output folder.
     /// </summary>
