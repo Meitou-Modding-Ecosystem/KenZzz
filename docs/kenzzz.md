@@ -70,6 +70,19 @@ A player character lying in a bed at 100 stamina gets up, whoever put it there, 
 order to the spot it lies on. One still healing stays: it gets up only once the game's own rule counts it healed (rested level above 0.9, a
 part within 0.5 of its maximum counting as full).
 
+## Barks
+
+A player character says a line over its head (`World.Bark`) when stamina first drops to Drowsy (40), when it first drops to Spent (5) and when
+it wakes from the recovery coma, at most once every 6 game hours. The line is picked with `Rng.Hash`. The lines are in
+`KenZzz/Talk/SleepLines.cs`: written for this mod, no dashes or semicolons (a test checks), about one in five about the speaker.
+
+## Character panel
+
+- An **Awake** line under the stats for each tracked character not in a bed: whole game hours since it last rested (in a bed or cage), its
+  stamina in the tooltip (`AddCharacterPanelLines`).
+- An **Asleep** status with its stamina for one lying in a bed, shown only when the game shows it no status of its own (`AddCharacterStatus`).
+- The system publishes the readings after each update; the panel only reads them.
+
 ## Who tires
 
 - The player's people. A robot (Skeleton) never does.
@@ -99,6 +112,7 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 ## Saves
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 3: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update and whether it slept well. Layout 3 adds the Sleep when tired option after them. Older
-layouts still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
+Layout 4: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
+end, the Bathhouse effects' time left at the last update, whether it slept well and its last rest; then the Sleep when tired option. Older
+layouts (1: id and stamina; 2: no last rest or option; 3: no last rest) still load. A layout newer than the build knows loads as empty, so
+everyone starts rested. A dead character is dropped.

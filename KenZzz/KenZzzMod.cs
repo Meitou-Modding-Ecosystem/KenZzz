@@ -1,8 +1,10 @@
 using KenZzz.Bedtime;
 using KenZzz.Effects;
 using KenZzz.Stamina;
+using KenZzz.Talk;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 
 namespace KenZzz;
 
@@ -28,8 +30,8 @@ public sealed class KenZzzMod : IMod
     public const string MeterLabel = "Stamina";
 
     /// <summary>
-    /// Registers the settings, the meter, the effects, the Sleep when tired button, then the system at the end of the tick, after the other
-    /// systems have moved, fought and put people to bed.
+    /// Registers the settings, the meter, the effects, the Sleep when tired button and the panel text, then the system at the end of the tick,
+    /// after the other systems have moved, fought and put people to bed.
     /// </summary>
     public void Initialize(ModContext context)
     {
@@ -39,8 +41,15 @@ public sealed class KenZzzMod : IMod
         foreach (var effect in SleepEffects.All) context.AddStatusEffect(effect);
 
         var view = new SleepWhenTiredView();
-        context.AddUi(new SleepOptionUi(view));
-        context.AddSystem(SystemName, build => new StaminaSystem(settings, meter, context.RngPurpose, relations: build.Data.Relations, view: view),
-            SystemAnchor.End);
+        var panel = new SleepPanelView();
+        context.AddUi(new KenZzzUi(new SleepOptionUi(view), new SleepPanel(panel)));
+        context.AddSystem(SystemName, build => Build(settings, meter, context.RngPurpose, build, view, panel), SystemAnchor.End);
     }
+
+    /// <summary>
+    /// The stamina system of a new world.
+    /// </summary>
+    static StaminaSystem Build(KenZzzSettings settings, ModMeter meter, RngPurpose purpose, SystemBuildContext build, SleepWhenTiredView view,
+        SleepPanelView panel) =>
+        new(settings, meter, purpose, relations: build.Data.Relations, view: view, panel: panel);
 }
