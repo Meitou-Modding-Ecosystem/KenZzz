@@ -43,6 +43,26 @@ public sealed class Sleeper
     public Activity Activity { get; set; }
 
     /// <summary>
+    /// The game hour it last rested (in a bed or cage); hours awake count from it.
+    /// </summary>
+    public double LastRested { get; set; }
+
+    /// <summary>
+    /// The game hour of its last bark (not saved).
+    /// </summary>
+    public double LastBark { get; set; } = double.NegativeInfinity;
+
+    /// <summary>
+    /// The Tired tier the barks last saw (-1: none yet, so the first update says nothing). Not saved.
+    /// </summary>
+    public int BarkTier { get; set; } = -1;
+
+    /// <summary>
+    /// Whether it went down in a recovery coma and has not woken yet (not saved).
+    /// </summary>
+    public bool InComa { get; set; }
+
+    /// <summary>
     /// The game hour Sleep when tired last sent it to bed (not saved).
     /// </summary>
     public double SentAt { get; set; } = double.NegativeInfinity;

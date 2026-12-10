@@ -6,7 +6,7 @@ namespace KenZzz.Bedtime;
 /// The Sleep when tired tick button on the squad overview's AI tab (docs/kenzzz.md "Sleep when tired"), for the player's whole faction as the
 /// game's own options are. A press queues <see cref="SleepWhenTiredCommand"/>; the system applies and saves it.
 /// </summary>
-public sealed class SleepOptionUi(SleepWhenTiredView view) : IUiExtension
+public sealed class SleepOptionUi(SleepWhenTiredView view)
 {
     /// <summary>
     /// The button's caption.
@@ -18,8 +18,9 @@ public sealed class SleepOptionUi(SleepWhenTiredView view) : IUiExtension
     /// </summary>
     public const string Tooltip = "Weary squad members with no orders go to the best free bed, and get up once fully rested.";
 
-    public string Id => KenZzzMod.Id;
-
+    /// <summary>
+    /// Adds the button to the AI tab.
+    /// </summary>
     public void Register(UiRegistration registration) => registration.AddSquadAiOptions(Options);
 
     /// <summary>

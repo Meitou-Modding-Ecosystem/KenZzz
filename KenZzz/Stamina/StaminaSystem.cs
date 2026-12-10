@@ -1,5 +1,6 @@
 using KenZzz.Bedtime;
 using KenZzz.Effects;
+using KenZzz.Talk;
 using Meitou.Data.Gameplay;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -14,10 +15,11 @@ namespace KenZzz.Stamina;
 /// character in the world that tires takes any rest from the Bathhouse, spends or regains stamina for what it is doing, collapses at 0, and gets
 /// its effects and Stamina bar; with Sleep when tired a weary member is sent to bed, and a rested one gets up. Saved and hashed by lasting id;
 /// <paramref name="purpose"/> keys its collapse rolls, <paramref name="relations"/> are the bed search's, <paramref name="view"/> shows the AI tab
-/// the option.
+/// the option, <paramref name="panel"/> the character panel the readings.
 /// </summary>
 public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngPurpose purpose = default,
-    Func<World, string, string?>? bedClip = null, FactionRelations? relations = null, SleepWhenTiredView? view = null)
+    Func<World, string, string?>? bedClip = null, FactionRelations? relations = null, SleepWhenTiredView? view = null,
+    SleepPanelView? panel = null)
     : ITickSystem, IStateHashed, IModSaveData, IBedFilter
 {
     /// <summary>
@@ -39,6 +41,11 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     /// Sends weary members to bed and gets rested ones up.
     /// </summary>
     readonly Beds _beds = new(settings, relations);
+
+    /// <summary>
+    /// The panel readings gathered during an update.
+    /// </summary>
+    Dictionary<CharacterId, PanelReading> _readings = [];
 
     /// <summary>
     /// Applies the Sleep when tired presses.
@@ -65,7 +72,9 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
         float hours = (float)(UpdateTicks * world.TickSeconds / World.SecondsPerGameHour);
         var table = world.Characters;
         _beds.StartUpdate();
+        _readings = [];
         for (int slot = 0; slot < table.Next.Length; slot++) Update(world, slot, hours);
+        panel?.Publish(_readings);
     }
 
     /// <summary>
@@ -105,7 +114,28 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
         SleeperEffects.Track(sleeper);
         SleeperEffects.Show(world, who, sleeper, world.Tick % SleeperEffects.EveryTicks == 0);
         GoToBedOrGetUp(world, slot, cold, sleeper);
+        Say(world, who, cold, lasting, sleeper);
+        Show(who, cold, sleeper, world.GameHours);
+    }
+
+    /// <summary>
+    /// Barks a line when the character turns Drowsy or Spent or wakes from a coma.
+    /// </summary>
+    void Say(World world, CharacterId who, CharacterCold cold, LastingId lasting, Sleeper sleeper)
+    {
+        ulong roll = Rng.Hash(world.Seed, lasting.Value, purpose, ((ulong)world.Tick << 1) | 1);
+        if (SleepBarks.Next(world, cold, sleeper, roll) is { } line) world.Bark(who, line);
+    }
+
+    /// <summary>
+    /// Sets the Stamina bar and gathers the panel reading.
+    /// </summary>
+    void Show(CharacterId who, CharacterCold cold, Sleeper sleeper, double now)
+    {
+        if (sleeper.Activity.Rests()) sleeper.LastRested = now;
         meter?.Set(cold, StaminaMeter.Reading(sleeper));
+        bool asleep = cold.InSomething == HeldState.Bed;
+        _readings[who] = new PanelReading(sleeper.Stamina, now - sleeper.LastRested, asleep);
     }
 
     /// <summary>

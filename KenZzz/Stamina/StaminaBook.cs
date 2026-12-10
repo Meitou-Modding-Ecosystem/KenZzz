@@ -11,9 +11,9 @@ public sealed class StaminaBook
 {
     /// <summary>
     /// The save layout's version: 1 holds each character's lasting id and stamina; 2 adds its collapses, relief, Bathhouse timers and good sleep;
-    /// 3 adds the Sleep when tired option after the sleepers.
+    /// 3 adds the Sleep when tired option after the sleepers; 4 adds each sleeper's last rest.
     /// </summary>
-    public const int SaveVersion = 3;
+    public const int SaveVersion = 4;
 
     /// <summary>
     /// The sleepers by lasting id.
@@ -64,6 +64,7 @@ public sealed class StaminaBook
             w.Write(id);
             w.Write(sleeper.Stamina);
             WriteRest(w, sleeper);
+            w.Write(sleeper.LastRested);
         }
 
         w.Write(SleepWhenTired);
@@ -99,6 +100,7 @@ public sealed class StaminaBook
             ulong id = r.ReadUInt64();
             var sleeper = new Sleeper { Stamina = Math.Clamp(r.ReadSingle(), 0, StaminaRates.Full) };
             if (version >= 2) ReadRest(r, sleeper);
+            if (version >= 4) sleeper.LastRested = r.ReadDouble();
             _sleepers[id] = sleeper;
         }
 
@@ -137,6 +139,7 @@ public sealed class StaminaBook
             hasher.Add(sleeper.SoothedTicks);
             hasher.Add(sleeper.MassagedTicks);
             hasher.Add(sleeper.SleptWell);
+            hasher.Add(sleeper.LastRested);
         }
     }
 }

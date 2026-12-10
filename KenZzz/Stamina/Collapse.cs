@@ -63,6 +63,7 @@ public static class Collapse
         }
 
         sleeper.Stamina = WakingStamina(roll, settings);
+        sleeper.InComa = true;
         Count(world, table.IdOf(slot), sleeper);
     }
 
