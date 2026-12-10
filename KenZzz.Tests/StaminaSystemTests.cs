@@ -24,7 +24,7 @@ public sealed class StaminaSystemTests
         var (world, system) = NewWorld();
         var walker = Put(world, velocity: new Vector3(10, 0, 0));
 
-        Run(world, system, hours: 9);
+        Run(world, system, hours: 17.5f);
 
         Assert.Equal(50, StaminaOf(world, system, walker), 0.5f);
         Assert.Equal(Activity.Walking, system.Book.Find(LastingOf(world, walker))!.Activity);
@@ -40,8 +40,20 @@ public sealed class StaminaSystemTests
     {
         var settings = new KenZzzSettings();
 
-        Assert.Equal(-100f / 18 * share, StaminaRates.PerHour(settings, activity, overloaded: false), 3);
-        Assert.Equal(-100f / 18 * (share + 0.3f), StaminaRates.PerHour(settings, activity, overloaded: true), 3);
+        Assert.Equal(-100f / 35 * share, StaminaRates.PerHour(settings, activity, overloaded: false), 3);
+        Assert.Equal(-100f / 35 * (share + 0.3f), StaminaRates.PerHour(settings, activity, overloaded: true), 3);
+    }
+
+    [Theory]
+    [InlineData(Activity.Walking)]
+    [InlineData(Activity.Labour)]
+    public void A_6_am_to_10_pm_day_ends_without_Tired(Activity activity)
+    {
+        var settings = new KenZzzSettings();
+
+        float evening = StaminaRates.Full + 16 * StaminaRates.PerHour(settings, activity, overloaded: false);
+
+        Assert.True(evening > 40, $"{activity} ends the day at {evening}");
     }
 
     [Theory]
@@ -86,7 +98,7 @@ public sealed class StaminaSystemTests
         var (world, system) = NewWorld();
         var runner = Put(world, velocity: new Vector3(40, 0, 0));
 
-        Run(world, system, hours: 20);
+        Run(world, system, hours: 30);
 
         Assert.Equal(0, StaminaOf(world, system, runner));
     }
