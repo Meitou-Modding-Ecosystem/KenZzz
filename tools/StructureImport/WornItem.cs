@@ -46,18 +46,18 @@ public static class WornItem
 
     /// <summary>
     /// The placed item (<see cref="MeshMath.Place"/>: game units, on its base, centred) on the hands <paramref name="worn"/> names
-    /// (<see cref="ItemSpec.WornValues"/>), placed and skinned as <paramref name="fit"/> says, on the skeleton file <paramref name="skeletonPath"/>.
+    /// (<see cref="ItemSpec.WornValues"/>), its palm at <paramref name="grip"/> of its length, skinned to the skeleton file
+    /// <paramref name="skeletonPath"/>.
     /// </summary>
-    public static (SurfaceMesh Mesh, MeshSkin Skin) Wear(SurfaceMesh item, string worn, WornFit fit, string skeletonPath)
+    public static (SurfaceMesh Mesh, MeshSkin Skin) Wear(SurfaceMesh item, string worn, float grip, string skeletonPath)
     {
         var skeleton = OgreSkeletonReader.Read(File.ReadAllBytes(skeletonPath));
         var world = BindPose(skeleton);
-        var itemToHand = ItemToHand(item, fit);
+        var itemToHand = ItemToHand(item, grip);
 
         var output = new SurfaceMesh { Look = item.Look };
         var weights = new List<(ushort, float)[]>();
-        foreach (string side in Sides(worn)) AddSide(item, itemToHand, Bone(skeleton, $"Bip01 {side} Hand"), fit.Forearm, world, output,
-                weights);
+        foreach (string side in Sides(worn)) AddSide(item, itemToHand, Bone(skeleton, $"Bip01 {side} Hand"), world, output, weights);
         return (output, new MeshSkin(Path.GetFileName(skeletonPath), [.. weights]));
     }
 
@@ -73,13 +73,13 @@ public static class WornItem
 
     /// <summary>
     /// Adds one copy of the item on <paramref name="hand"/>: each vertex in the bind pose, weighted to the hand past the wrist and to the forearm
-    /// before it, blended over <see cref="BlendUnits"/> each way (all to the forearm when <paramref name="forearm"/>). Both sides use the same
-    /// placement in the hand bone's frame, so the item's top stays on the back of each hand.
+    /// before it, blended over <see cref="BlendUnits"/> each way. Both sides use the same placement in the hand bone's frame, so the item's top
+    /// stays on the back of each hand.
     /// </summary>
-    static void AddSide(SurfaceMesh item, Matrix4x4 itemToHand, OgreBone hand, bool forearm, Dictionary<ushort, Matrix4x4> world,
-            SurfaceMesh output, List<(ushort, float)[]> weights)
+    static void AddSide(SurfaceMesh item, Matrix4x4 itemToHand, OgreBone hand, Dictionary<ushort, Matrix4x4> world, SurfaceMesh output,
+            List<(ushort, float)[]> weights)
     {
-        ushort forearmBone = hand.Parent ?? throw new InvalidDataException($"{hand.Name} has no parent bone");
+        ushort forearm = hand.Parent ?? throw new InvalidDataException($"{hand.Name} has no parent bone");
         var handToBind = world[hand.Handle];
         var itemToBind = itemToHand * handToBind;
         int first = output.Vertices.Count;
@@ -87,32 +87,24 @@ public static class WornItem
         foreach (var v in item.Vertices)
         {
             var local = Vector3.Transform(v.Position, itemToHand);
-            float handWeight = forearm ? 0 : HandWeight(local.X);
+            float handWeight = Math.Clamp((local.X + BlendUnits) / (2 * BlendUnits), 0, 1);
             var normal = Vector3.Normalize(Vector3.TransformNormal(v.Normal, itemToBind));
             output.Vertices.Add(new MeshVertex(Vector3.Transform(local, handToBind), normal, v.Uv));
-            weights.Add([(hand.Handle, handWeight), (forearmBone, 1 - handWeight)]);
+            weights.Add([(hand.Handle, handWeight), (forearm, 1 - handWeight)]);
         }
 
         output.Indices.AddRange(item.Indices.Select(i => i + first));
     }
 
     /// <summary>
-    /// The hand bone's share of a vertex <paramref name="pastWrist"/> units past the wrist along the hand bone's x: 0 before
-    /// <see cref="BlendUnits"/> short of it, 1 beyond <see cref="BlendUnits"/> past it.
+    /// The placed item's space to the hand bone's: its grip point (<paramref name="grip"/> along X from its fist end, centred on Y and Z) to the
+    /// palm's centre, its fist end (-X) along the hand bone's +x (towards the fingers), its top (+Y) along the bone's +z (the back of the hand: the
+    /// bind pose's palms face the thighs) and its +Z along the bone's +y.
     /// </summary>
-    static float HandWeight(float pastWrist) => Math.Clamp((pastWrist + BlendUnits) / (2 * BlendUnits), 0, 1);
-
-    /// <summary>
-    /// The placed item's space to the hand bone's: its grip point (<see cref="WornFit.Grip"/> along X from its fist end,
-    /// <see cref="WornFit.GripHeight"/> up Y from its base, centred on Z) to the palm's centre, its fist end (-X) along the hand bone's +x (towards
-    /// the fingers), its top (+Y) along the bone's +z (the back of the hand: the bind pose's palms face the thighs) and its +Z along the bone's +y;
-    /// then turned <see cref="WornFit.Tilt"/> about the palm's centre, its fist end towards the back of the hand.
-    /// </summary>
-    static Matrix4x4 ItemToHand(SurfaceMesh item, WornFit fit)
+    static Matrix4x4 ItemToHand(SurfaceMesh item, float grip)
     {
         var (min, max) = MeshMath.Bounds([item]);
-        var size = max - min;
-        var gripPoint = new Vector3(min.X + fit.Grip * size.X, min.Y + fit.GripHeight * size.Y, (min.Z + max.Z) / 2);
+        var gripPoint = new Vector3(min.X + grip * (max.X - min.X), (min.Y + max.Y) / 2, (min.Z + max.Z) / 2);
 
         // Rows are where the item's x, y and z axes go (System.Numerics row vectors); a rotation, so the winding is kept.
         var turn = new Matrix4x4(
@@ -120,10 +112,7 @@ public static class WornItem
             0, 0, 1, 0,
             0, 1, 0, 0,
             0, 0, 0, 1);
-
-        // About the bone's y (across the hand): its +x (towards the fingers) towards its +z (the back of the hand).
-        var tilt = Matrix4x4.CreateRotationY(-fit.Tilt * MathF.PI / 180);
-        return Matrix4x4.CreateTranslation(-gripPoint) * turn * tilt * Matrix4x4.CreateTranslation(PalmUnits, 0, 0);
+        return Matrix4x4.CreateTranslation(-gripPoint) * turn * Matrix4x4.CreateTranslation(PalmUnits, 0, 0);
     }
 
     /// <summary>
@@ -154,12 +143,3 @@ public static class WornItem
         }
     }
 }
-
-/// <summary>
-/// How a worn item sits on the hand (docs/structures.md "Worn on the hands").
-/// </summary>
-/// <param name="Grip">Where the palm's centre sits along the model's length, 0 at its fist end (-X) and 1 at its arm opening (+X).</param>
-/// <param name="GripHeight">Where the palm's centre sits up the model, 0 at its base and 1 at its top.</param>
-/// <param name="Tilt">Degrees the model is turned about the palm's centre, its fist end towards the back of the hand.</param>
-/// <param name="Forearm">Whether the whole model is skinned to the forearm, so a bent wrist leaves it on the arm's line.</param>
-public sealed record WornFit(float Grip, float GripHeight, float Tilt, bool Forearm);

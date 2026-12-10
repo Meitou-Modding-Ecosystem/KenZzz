@@ -7,9 +7,6 @@ name: Engine update
 on:
   schedule:
     - cron: '23 */3 * * *'
-  # GitHub drops scheduled runs under load; every merge into beta also looks for a newer Meitou.
-  push:
-    branches: [beta]
   workflow_dispatch:
 
 permissions:
