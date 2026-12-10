@@ -133,6 +133,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     void Show(CharacterId who, CharacterCold cold, Sleeper sleeper, double now)
     {
         if (sleeper.Activity.Rests()) sleeper.LastRested = now;
+        if (sleeper.Activity is Activity.Bed or Activity.CampBed) sleeper.LastBedded = now;
         meter?.Set(cold, StaminaMeter.Reading(sleeper));
         bool asleep = cold.InSomething == HeldState.Bed;
         _readings[who] = new PanelReading(sleeper.Stamina, now - sleeper.LastRested, asleep);
@@ -148,13 +149,14 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     }
 
     /// <summary>
-    /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster.
+    /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster, sleeping in shifts half as fast.
     /// </summary>
     void Spend(World world, CharacterId who, CharacterCold cold, Sleeper sleeper, float hours)
     {
         bool overloaded = cold.Fighter?.EncumbranceFactor < 1;
         float rate = StaminaRates.PerHour(settings, sleeper.Activity, overloaded);
         if (rate < 0 && SleepEffects.Exhausted.On(world, who) is not null) rate *= Collapse.ExhaustedDrain;
+        if (rate < 0 && ShiftSleep.Holds(world, sleeper, settings)) rate *= ShiftSleep.DrainShare;
 
         sleeper.Stamina = Math.Clamp(sleeper.Stamina + rate * hours, 0, StaminaRates.Full);
     }

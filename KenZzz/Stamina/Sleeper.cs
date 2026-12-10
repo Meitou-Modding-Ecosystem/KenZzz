@@ -48,6 +48,11 @@ public sealed class Sleeper
     public double LastRested { get; set; }
 
     /// <summary>
+    /// The game hour it last lay in a bed or bedroll (not a cage); sleeping in shifts counts from it.
+    /// </summary>
+    public double LastBedded { get; set; } = double.NegativeInfinity;
+
+    /// <summary>
     /// The game hour of its last bark (not saved).
     /// </summary>
     public double LastBark { get; set; } = double.NegativeInfinity;
