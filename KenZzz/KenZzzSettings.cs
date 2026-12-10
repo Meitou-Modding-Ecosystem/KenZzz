@@ -37,10 +37,11 @@ public sealed class KenZzzSettings
     public float CaptiveHours { get; set; } = 14;
 
     /// <summary>
-    /// Whether a character that slept in the last hours drains slower for the rest of the night, so a squad can share bedrolls in shifts.
+    /// Whether a character that slept in the last hours keeps watch for the rest of the night at half the drain, held at 80 stamina, so a squad
+    /// can share bedrolls in shifts.
     /// </summary>
     [Setting("Sleep in shifts",
-        Hint = "After midnight, someone who slept in the last 6 hours and is still at 80 stamina or more tires half as fast until sunrise.")]
+        Hint = "After midnight, someone who slept in the last 6 hours and has 80 stamina or more tires half as fast and stays at 80 until sunrise.")]
     public bool ShiftSleep { get; set; } = true;
 
     /// <summary>

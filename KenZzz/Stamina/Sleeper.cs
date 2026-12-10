@@ -53,6 +53,11 @@ public sealed class Sleeper
     public double LastBedded { get; set; } = double.NegativeInfinity;
 
     /// <summary>
+    /// Whether it is keeping watch while the squad sleeps in shifts: half drain, held at 80 stamina until sunrise (<see cref="ShiftSleep"/>).
+    /// </summary>
+    public bool OnWatch { get; set; }
+
+    /// <summary>
     /// The game hour of its last bark (not saved).
     /// </summary>
     public double LastBark { get; set; } = double.NegativeInfinity;
