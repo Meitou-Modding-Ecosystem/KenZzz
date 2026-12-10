@@ -120,6 +120,6 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
 Layout 5: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest and its last time in a bed or bedroll; then the Sleep when tired option. Older layouts (1: id and stamina;
-2: no last rest or option; 3: no last rest; 4: no last bed) still load. A layout newer than the build knows loads as empty, so
-everyone starts rested. A dead character is dropped.
+end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest and its last time in a bed or bedroll; then the
+Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed) still load. A layout
+newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
