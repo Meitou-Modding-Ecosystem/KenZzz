@@ -10,9 +10,9 @@ namespace KenZzz.Stamina;
 public sealed class StaminaBook
 {
     /// <summary>
-    /// The save layout's version: 1 holds each character's lasting id and stamina.
+    /// The save layout's version: 1 holds each character's lasting id and stamina; 2 adds its collapses, relief, Bathhouse timers and good sleep.
     /// </summary>
-    public const int SaveVersion = 1;
+    public const int SaveVersion = 2;
 
     /// <summary>
     /// The sleepers by lasting id.
@@ -57,7 +57,21 @@ public sealed class StaminaBook
         {
             w.Write(id);
             w.Write(sleeper.Stamina);
+            WriteRest(w, sleeper);
         }
+    }
+
+    /// <summary>
+    /// Writes what layout 2 adds to a sleeper.
+    /// </summary>
+    static void WriteRest(BinaryWriter w, Sleeper sleeper)
+    {
+        w.Write(sleeper.Collapses.Count);
+        foreach (double hour in sleeper.Collapses) w.Write(hour);
+        w.Write(sleeper.ReliefUntil);
+        w.Write(sleeper.SoothedTicks);
+        w.Write(sleeper.MassagedTicks);
+        w.Write(sleeper.SleptWell);
     }
 
     /// <summary>
@@ -74,8 +88,23 @@ public sealed class StaminaBook
         for (int k = 0; k < count; k++)
         {
             ulong id = r.ReadUInt64();
-            _sleepers[id] = new Sleeper { Stamina = Math.Clamp(r.ReadSingle(), 0, StaminaRates.Full) };
+            var sleeper = new Sleeper { Stamina = Math.Clamp(r.ReadSingle(), 0, StaminaRates.Full) };
+            if (version >= 2) ReadRest(r, sleeper);
+            _sleepers[id] = sleeper;
         }
+    }
+
+    /// <summary>
+    /// Reads what layout 2 adds to a sleeper.
+    /// </summary>
+    static void ReadRest(BinaryReader r, Sleeper sleeper)
+    {
+        int collapses = r.ReadInt32();
+        for (int k = 0; k < collapses; k++) sleeper.Collapses.Add(r.ReadDouble());
+        sleeper.ReliefUntil = r.ReadDouble();
+        sleeper.SoothedTicks = r.ReadInt64();
+        sleeper.MassagedTicks = r.ReadInt64();
+        sleeper.SleptWell = r.ReadBoolean();
     }
 
     #endregion
@@ -90,6 +119,12 @@ public sealed class StaminaBook
         {
             hasher.Add(id);
             hasher.Add(sleeper.Stamina);
+            hasher.Add(sleeper.Collapses.Count);
+            foreach (double hour in sleeper.Collapses) hasher.Add(hour);
+            hasher.Add(sleeper.ReliefUntil);
+            hasher.Add(sleeper.SoothedTicks);
+            hasher.Add(sleeper.MassagedTicks);
+            hasher.Add(sleeper.SleptWell);
         }
     }
 }

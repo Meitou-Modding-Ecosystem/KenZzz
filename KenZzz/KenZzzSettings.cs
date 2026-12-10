@@ -37,6 +37,26 @@ public sealed class KenZzzSettings
     public float CaptiveHours { get; set; } = 14;
 
     /// <summary>
+    /// Stamina a Bathhouse soak gives back.
+    /// </summary>
+    [Setting("Stamina from a bath", Hint = "Stamina a soak in the Bathhouse gives back.", Min = 0, Max = 100, Step = 5, SubGroup = "Bathhouse")]
+    public float BathStamina { get; set; } = 15;
+
+    /// <summary>
+    /// Stamina a Bathhouse massage gives back.
+    /// </summary>
+    [Setting("Stamina from a massage", Hint = "Stamina a full massage in the Bathhouse gives back.", Min = 0, Max = 100, Step = 5,
+        SubGroup = "Bathhouse")]
+    public float MassageStamina { get; set; } = 80;
+
+    /// <summary>
+    /// Game hours a bath or massage holds off Tired.
+    /// </summary>
+    [Setting("Relief after a bath or massage", Hint = "Game hours a soak or massage keeps off feeling tired, however low stamina gets.", Min = 0,
+        Max = 24, Step = 1, SubGroup = "Bathhouse")]
+    public float ReliefHours { get; set; } = 6;
+
+    /// <summary>
     /// Whether the player's animals tire too.
     /// </summary>
     [Setting("Animals tire", Hint = "Your animals need sleep as well.")]

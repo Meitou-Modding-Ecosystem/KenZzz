@@ -1,13 +1,14 @@
 # KenZzz
 
 Your people need sleep. Each keeps a stamina value from 0 (collapse) to 100 (fully rested), shown as the **Stamina** bar on the medical panel
-after Hunger (`AddMedicalMeter`). Awake, it drains; in a bed, it refills. A clean-room mod: no engine change, no records (`KenZzz.mod` ships
-empty).
+after Hunger (`AddMedicalMeter`). Awake, it drains; in a bed, it refills. Low stamina makes them Tired, a good night makes them Well rested,
+and at 0 they collapse. A clean-room mod: no engine change, no records (`KenZzz.mod` ships empty).
 
 ## Stamina
 
-Every 15 ticks (half a second), after every other system (`SystemAnchor.End`), each character that tires changes by its activity's rate times
-the game time since the last update (15 ticks, 1/218 of a game hour).
+Every 15 ticks (half a second), after every other system (`SystemAnchor.End`), each character that tires first takes any rest from a bath or
+massage, then changes by its activity's rate times the game time since the last update (15 ticks, 1/218 of a game hour), then collapses at 0,
+then gets its effects and bar.
 
 | Activity | When | Per game hour (defaults) |
 | --- | --- | --- |
@@ -20,8 +21,36 @@ the game time since the last update (15 ticks, 1/218 of a game hour).
 | Camp bed | lying in any other bed (`sleeponfloor`: bedrolls) | +100 / Hours in a camp bed (+12.5) |
 | Captive | locked in a cage or on a pole | +100 / Hours as a captive (+7.1) |
 
-Carrying more than the character can (`Fighter.EncumbranceFactor` below 1) adds 0.3 to an awake activity's share. Stamina stays between 0 and
-100.
+Carrying more than the character can (`Fighter.EncumbranceFactor` below 1) adds 0.3 to an awake activity's share; Exhausted multiplies an
+awake drain by 1.25. Stamina stays between 0 and 100.
+
+## Effects
+
+Status effects follow the shared convention (MeitouClient `docs/modding-status-effects.md`): amounts in `Terms`, penalties as `Scale` so they
+add up with other mods'. Tags and priority are set only on a game that has `StatusEffect.Tags` and `Priority` (found by reflection).
+
+| Effect | Id | When | Does | Tags |
+| --- | --- | --- | --- | --- |
+| Tired (Bad, 3 stacks) | `kenzzz.tired` | stamina 40 or less: 1 stack (Drowsy), 20: 2 (Weary), 5: 3 (Spent) | -10% per stack on every skill and attribute but Strength and Toughness, and on walk, run and swim speed | `derived`, `fatigue`; priority 1 |
+| Exhausted (Bad) | `kenzzz.exhausted` | a second collapse within 72 game hours | 24 game hours: stamina drains 25% faster | `fatigue` |
+| Well rested (Good) | `kenzzz.rested` | a real bed brought stamina to 90, until it drops below 80; never with Exhausted | +5% on the same skills and attributes | `derived`, `rest` |
+
+Tired and Well rested are derived: put on again every 825 ticks (a quarter game hour) for 0.3 game hours, and at once when the tier changes.
+So they lapse when the mod is switched off, and a cure that removes them (a Bathhouse soak clears every Bad effect) gives relief until the next
+putting on. Exhausted runs on its own timer; a cure that removes it ends the faster drain too.
+
+## Collapse
+
+A character awake and not resting at 0 stamina is knocked out where it stands for 30 seconds (`MedicalState.KnockOut`) and gets enough stamina
+for 1 to 4 game hours of walking (5.6 to 22.2 by default), rolled with `Rng.Hash` from the world seed, its lasting id and the tick. Players
+cannot lie down on the ground by choice.
+
+## Baths and massages
+
+Read from the Bathhouse mod by effect id, with no reference to it: when `bathhouse.soothed` (a soak) or `bathhouse.massaged` (a full massage)
+has more time left than at the last update by over 30 ticks, it was given again. A soak gives back **Stamina from a bath** (15), a massage
+**Stamina from a massage** (80), and either holds off Tired for **Relief after a bath or massage** (6 game hours), however low stamina gets.
+Without Bathhouse nothing happens.
 
 ## Who tires
 
@@ -43,10 +72,14 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 | Hours in a bed | 6 | 2 to 16 |
 | Hours in a camp bed | 8 | 2 to 24 |
 | Hours as a captive | 14 | 2 to 48 |
+| Stamina from a bath | 15 | 0 to 100 |
+| Stamina from a massage | 80 | 0 to 100 |
+| Relief after a bath or massage | 6 | 0 to 24 |
 | Animals tire | off | |
 
 ## Saves
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 1: the version, the count, then each lasting id and stamina. A layout newer than the build knows loads as empty, so everyone starts
-rested. A dead character is dropped.
+Layout 2: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
+end, the Bathhouse effects' time left at the last update and whether it slept well. Layout 1 (lasting id and stamina) still loads. A layout
+newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.

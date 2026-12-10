@@ -6,6 +6,8 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Locks;
 
+using static KenZzz.Tests.TestWorld;
+
 namespace KenZzz.Tests;
 
 /// <summary>
@@ -227,74 +229,6 @@ public sealed class StaminaSystemTests
         Assert.Equal("73", reading.Value);
         Assert.Equal(0.722f, reading.Green, 3);
         Assert.StartsWith("Awake: stamina 73 of 100.", reading.Tooltip);
-    }
-
-    #endregion
-
-    #region Helpers
-
-    /// <summary>
-    /// A world and a stamina system whose every bed is lain in with <paramref name="clip"/>.
-    /// </summary>
-    static (World World, StaminaSystem System) NewWorld(string? clip = null)
-    {
-        var world = new World(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
-        return (world, new StaminaSystem(new KenZzzSettings(), meter: null, (_, _) => clip));
-    }
-
-    /// <summary>
-    /// Runs the system's updates for <paramref name="hours"/> game hours (the test world's tick stays at 0, so each call is an update).
-    /// </summary>
-    static void Run(World world, StaminaSystem system, float hours)
-    {
-        double perUpdate = StaminaSystem.UpdateTicks * world.TickSeconds / World.SecondsPerGameHour;
-        int updates = Math.Max(1, (int)Math.Round(hours / perUpdate));
-        for (int k = 0; k < updates; k++) system.SlowWorld(world);
-    }
-
-    /// <summary>
-    /// A living character in <paramref name="world"/>.
-    /// </summary>
-    static CharacterId Put(World world, bool player = true, Vector3 velocity = default, HeldState held = HeldState.None, string? inWhat = null)
-    {
-        var hot = new CharacterHot { Health = 100, Alive = true, Velocity = velocity };
-        return world.Characters.Spawn(hot, Cold(player, held: held, inWhat: inWhat), 0);
-    }
-
-    /// <summary>
-    /// Cold data of a human, the player's unless <paramref name="player"/> is false.
-    /// </summary>
-    static CharacterCold Cold(bool player = true, bool robot = false, bool animal = false, bool combat = false, bool operating = false,
-        HeldState held = HeldState.None, string? inWhat = null, float walkSpeed = 15) => new()
-    {
-        IsPlayer = player,
-        Race = new RaceData { IsRobot = robot, WalkSpeed = walkSpeed },
-        Fighter = animal ? new Fighter(null) { IsAnimal = true } : null,
-        InCombat = combat,
-        Operating = operating,
-        InSomething = held,
-        InWhat = inWhat,
-        Medical = new MedicalState([]),
-    };
-
-    /// <summary>
-    /// The character's lasting id.
-    /// </summary>
-    static LastingId LastingOf(World world, CharacterId id) => world.LastingIds.GetOrGive(id);
-
-    /// <summary>
-    /// The character's stamina.
-    /// </summary>
-    static float StaminaOf(World world, StaminaSystem system, CharacterId id) => system.Book.Find(LastingOf(world, id))!.Stamina;
-
-    /// <summary>
-    /// The system's contribution to a state hash.
-    /// </summary>
-    static ulong HashOf(StaminaSystem system)
-    {
-        var hasher = new StateHasher();
-        system.Hash(ref hasher);
-        return hasher.Value;
     }
 
     #endregion
