@@ -1,4 +1,6 @@
+using KenZzz.Bedtime;
 using KenZzz.Effects;
+using Meitou.Data.Gameplay;
 using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -10,11 +12,13 @@ namespace KenZzz.Stamina;
 /// <summary>
 /// Keeps every tracked character's stamina (docs/kenzzz.md "Stamina"): every <see cref="UpdateTicks"/> ticks, after every other system, each
 /// character in the world that tires takes any rest from the Bathhouse, spends or regains stamina for what it is doing, collapses at 0, and gets
-/// its effects and Stamina bar. Saved and hashed by lasting id; <paramref name="purpose"/> keys its collapse rolls.
+/// its effects and Stamina bar; with Sleep when tired a weary member is sent to bed, and a rested one gets up. Saved and hashed by lasting id;
+/// <paramref name="purpose"/> keys its collapse rolls, <paramref name="relations"/> are the bed search's, <paramref name="view"/> shows the AI tab
+/// the option.
 /// </summary>
 public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngPurpose purpose = default,
-    Func<World, string, string?>? bedClip = null)
-    : ITickSystem, IStateHashed, IModSaveData
+    Func<World, string, string?>? bedClip = null, FactionRelations? relations = null, SleepWhenTiredView? view = null)
+    : ITickSystem, IStateHashed, IModSaveData, IBedFilter
 {
     /// <summary>
     /// Ticks between updates: half a second of game time at 30 ticks a second.
@@ -32,6 +36,26 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     public StaminaBook Book { get; } = new();
 
     /// <summary>
+    /// Sends weary members to bed and gets rested ones up.
+    /// </summary>
+    readonly Beds _beds = new(settings, relations);
+
+    /// <summary>
+    /// Applies the Sleep when tired presses.
+    /// </summary>
+    public void Inputs(World world, IReadOnlyList<SimCommand> commands)
+    {
+        foreach (var command in commands)
+        {
+            if (command is not SleepWhenTiredCommand option) continue;
+            Book.SleepWhenTired = option.On;
+            view?.Publish(option.On);
+        }
+    }
+
+    public bool Allows(World world, in BedAsk ask) => _beds.Allows(world, ask);
+
+    /// <summary>
     /// Updates everyone at every <see cref="UpdateTicks"/>-th tick.
     /// </summary>
     public void SlowWorld(World world)
@@ -40,6 +64,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
         float hours = (float)(UpdateTicks * world.TickSeconds / World.SecondsPerGameHour);
         var table = world.Characters;
+        _beds.StartUpdate();
         for (int slot = 0; slot < table.Next.Length; slot++) Update(world, slot, hours);
     }
 
@@ -79,7 +104,17 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
         SleeperEffects.Track(sleeper);
         SleeperEffects.Show(world, who, sleeper, world.Tick % SleeperEffects.EveryTicks == 0);
+        GoToBedOrGetUp(world, slot, cold, sleeper);
         meter?.Set(cold, StaminaMeter.Reading(sleeper));
+    }
+
+    /// <summary>
+    /// Gets a rested member up; else sends a weary one to bed when Sleep when tired is on.
+    /// </summary>
+    void GoToBedOrGetUp(World world, int slot, CharacterCold cold, Sleeper sleeper)
+    {
+        if (Beds.Rested(cold, sleeper)) Beds.GetUp(world, slot);
+        else if (Beds.Due(world, cold, sleeper, Book.SleepWhenTired)) _beds.Send(world, slot, sleeper);
     }
 
     /// <summary>
@@ -113,7 +148,11 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
     public void Write(Stream stream) => Book.Write(stream);
 
-    public void Read(Stream stream) => Book.Read(stream);
+    public void Read(Stream stream)
+    {
+        Book.Read(stream);
+        view?.Publish(Book.SleepWhenTired);
+    }
 
     public void Hash(ref StateHasher hasher) => Book.Hash(ref hasher);
 }

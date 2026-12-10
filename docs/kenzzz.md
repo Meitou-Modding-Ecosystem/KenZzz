@@ -52,6 +52,24 @@ has more time left than at the last update by over 30 ticks, it was given again.
 **Stamina from a massage** (80), and either holds off Tired for **Relief after a bath or massage** (6 game hours), however low stamina gets.
 Without Bathhouse nothing happens.
 
+## Sleep when tired
+
+A tick button on the squad overview's AI tab (`AddSquadAiOptions`), off by default, for the player's whole faction as the game's own options
+are; saved with the game. Every update, a player character at 20 stamina or less (Weary) that is awake, on its feet, not fighting, carrying or
+carried, not in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
+(`FixtureRegistry.FindBed`), through the player's own Sleep order (`World.GiveOrder` with `TaskType.UseBed`). So walking, rent, power and lying
+in are the game's. A member working a job is sent too; its job list is not touched, so it picks up again once up. Two members are never sent to
+the same bed in one update, and one that did not get there is sent again after a game hour.
+
+**Pay for beds** (off by default) lets that search, and only that search, take a bed the player rents (an inn bed) when the rent is paid or the
+player has the money: the mod's bed filter (`IBedFilter`) admits it. The Sleep order pays the rent as it does for the player.
+
+## Getting up
+
+A player character lying in a bed at 100 stamina gets up, whoever put it there, the player's own Sleep order included: it gets the player's move
+order to the spot it lies on. One still healing stays: it gets up only once the game's own rule counts it healed (rested level above 0.9, a
+part within 0.5 of its maximum counting as full).
+
 ## Who tires
 
 - The player's people. A robot (Skeleton) never does.
@@ -75,11 +93,12 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 | Stamina from a bath | 15 | 0 to 100 |
 | Stamina from a massage | 80 | 0 to 100 |
 | Relief after a bath or massage | 6 | 0 to 24 |
+| Pay for beds | off | |
 | Animals tire | off | |
 
 ## Saves
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 2: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update and whether it slept well. Layout 1 (lasting id and stamina) still loads. A layout
-newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
+Layout 3: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
+end, the Bathhouse effects' time left at the last update and whether it slept well. Layout 3 adds the Sleep when tired option after them. Older
+layouts still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.

@@ -10,9 +10,10 @@ namespace KenZzz.Stamina;
 public sealed class StaminaBook
 {
     /// <summary>
-    /// The save layout's version: 1 holds each character's lasting id and stamina; 2 adds its collapses, relief, Bathhouse timers and good sleep.
+    /// The save layout's version: 1 holds each character's lasting id and stamina; 2 adds its collapses, relief, Bathhouse timers and good sleep;
+    /// 3 adds the Sleep when tired option after the sleepers.
     /// </summary>
-    public const int SaveVersion = 2;
+    public const int SaveVersion = 3;
 
     /// <summary>
     /// The sleepers by lasting id.
@@ -23,6 +24,11 @@ public sealed class StaminaBook
     /// How many characters are tracked.
     /// </summary>
     public int Count => _sleepers.Count;
+
+    /// <summary>
+    /// The squad AI tab's Sleep when tired option for the player's faction.
+    /// </summary>
+    public bool SleepWhenTired { get; set; }
 
     /// <summary>
     /// The sleeper of <paramref name="id"/>, made fully rested the first time it is asked for.
@@ -59,6 +65,8 @@ public sealed class StaminaBook
             w.Write(sleeper.Stamina);
             WriteRest(w, sleeper);
         }
+
+        w.Write(SleepWhenTired);
     }
 
     /// <summary>
@@ -80,6 +88,7 @@ public sealed class StaminaBook
     public void Read(Stream stream)
     {
         _sleepers.Clear();
+        SleepWhenTired = false;
         using var r = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
         int version = r.ReadInt32();
         if (version is < 1 or > SaveVersion) return;
@@ -92,6 +101,8 @@ public sealed class StaminaBook
             if (version >= 2) ReadRest(r, sleeper);
             _sleepers[id] = sleeper;
         }
+
+        if (version >= 3) SleepWhenTired = r.ReadBoolean();
     }
 
     /// <summary>
@@ -114,6 +125,7 @@ public sealed class StaminaBook
     /// </summary>
     public void Hash(ref StateHasher hasher)
     {
+        hasher.Add(SleepWhenTired);
         hasher.Add(_sleepers.Count);
         foreach (var (id, sleeper) in _sleepers)
         {
