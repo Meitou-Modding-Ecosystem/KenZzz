@@ -13,7 +13,7 @@ public sealed class KenZzzSettings
     /// </summary>
     [Setting("Hours awake", Hint = "Game hours a rested person can walk before collapsing. Idling lasts longer, running and fighting less.",
         Min = 8, Max = 48, Step = 1, SubGroup = "Pace")]
-    public float AwakeHours { get; set; } = 18;
+    public float AwakeHours { get; set; } = 35;
 
     /// <summary>
     /// Game hours in a real bed from collapse to full stamina.

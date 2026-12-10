@@ -133,7 +133,7 @@ public sealed class SleepEffectsTests
         Run(world, system, hours: 0.01f);
 
         Assert.True(world.Characters.Cold(who.Slot)!.Medical!.Unconscious);
-        Assert.InRange(sleeper.Stamina, 100f / 18 - 0.1f, 4 * 100f / 18);
+        Assert.InRange(sleeper.Stamina, 100f / 35 - 0.1f, 4 * 100f / 35);
         Assert.Single(sleeper.Collapses);
         Assert.Null(SleepEffects.Exhausted.On(world, who));
     }
@@ -143,8 +143,8 @@ public sealed class SleepEffectsTests
     {
         var settings = new KenZzzSettings();
 
-        Assert.Equal(100f / 18, Collapse.WakingStamina(0, settings), 3);
-        Assert.Equal(4 * 100f / 18, Collapse.WakingStamina(ulong.MaxValue, settings), 1);
+        Assert.Equal(100f / 35, Collapse.WakingStamina(0, settings), 3);
+        Assert.Equal(4 * 100f / 35, Collapse.WakingStamina(ulong.MaxValue, settings), 1);
     }
 
     [Fact]

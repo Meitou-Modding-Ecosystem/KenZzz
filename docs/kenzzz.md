@@ -12,17 +12,18 @@ then gets its effects and bar.
 
 | Activity | When | Per game hour (defaults) |
 | --- | --- | --- |
-| Idle | standing or sitting, knocked out by a blow, carried | -100 / Hours awake x 0.6 (-3.3) |
-| Walking | flat speed over 2, up to 1.3 x the race's walk speed | -100 / Hours awake (-5.6) |
-| Labour | working a machine (`Operating`) | x 1.3 (-7.2) |
-| Running | flat speed over 1.3 x the race's walk speed | x 1.5 (-8.3) |
-| Fighting | in combat | x 2 (-11.1) |
+| Idle | standing or sitting, knocked out by a blow, carried | -100 / Hours awake x 0.6 (-1.7) |
+| Walking | flat speed over 2, up to 1.3 x the race's walk speed | -100 / Hours awake (-2.9) |
+| Labour | working a machine (`Operating`) | x 1.3 (-3.7) |
+| Running | flat speed over 1.3 x the race's walk speed | x 1.5 (-4.3) |
+| Fighting | in combat | x 2 (-5.7) |
 | Bed | lying in a bed lain in with `sleepinbed` | +100 / Hours in a bed (+16.7) |
 | Camp bed | lying in any other bed (`sleeponfloor`: bedrolls) | +100 / Hours in a camp bed (+12.5) |
 | Captive | locked in a cage or on a pole | +100 / Hours as a captive (+7.1) |
 
 Carrying more than the character can (`Fighter.EncumbranceFactor` below 1) adds 0.3 to an awake activity's share; Exhausted multiplies an
-awake drain by 1.25. Stamina stays between 0 and 100.
+awake drain by 1.25. Stamina stays between 0 and 100. With the default pace, a character up at 6 am and in bed at 10 pm ends the day above
+40, so without Tired, after 16 hours of walking (54) or labour (41); only a day of running (31) or fighting makes it Drowsy.
 
 ## Sleeping in shifts
 
@@ -49,7 +50,7 @@ putting on. Exhausted runs on its own timer; a cure that removes it ends the fas
 ## Collapse
 
 A character awake and not resting at 0 stamina is knocked out where it stands for 30 seconds (`MedicalState.KnockOut`) and gets enough stamina
-for 1 to 4 game hours of walking (5.6 to 22.2 by default), rolled with `Rng.Hash` from the world seed, its lasting id and the tick. Players
+for 1 to 4 game hours of walking (2.9 to 11.4 by default), rolled with `Rng.Hash` from the world seed, its lasting id and the tick. Players
 cannot lie down on the ground by choice.
 
 ## Baths and massages
@@ -106,7 +107,7 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 
 | Setting | Default | Range |
 | --- | --- | --- |
-| Hours awake | 18 | 8 to 48 |
+| Hours awake | 35 | 8 to 48 |
 | Hours in a bed | 6 | 2 to 16 |
 | Hours in a camp bed | 8 | 2 to 24 |
 | Hours as a captive | 14 | 2 to 48 |
