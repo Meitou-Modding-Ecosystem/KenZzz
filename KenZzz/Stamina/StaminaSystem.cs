@@ -1,3 +1,4 @@
+using KenZzz.Effects;
 using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -8,9 +9,11 @@ namespace KenZzz.Stamina;
 
 /// <summary>
 /// Keeps every tracked character's stamina (docs/kenzzz.md "Stamina"): every <see cref="UpdateTicks"/> ticks, after every other system, each
-/// character in the world that tires spends or regains stamina for what it is doing, and its Stamina bar is set. Saved and hashed by lasting id.
+/// character in the world that tires takes any rest from the Bathhouse, spends or regains stamina for what it is doing, collapses at 0, and gets
+/// its effects and Stamina bar. Saved and hashed by lasting id; <paramref name="purpose"/> keys its collapse rolls.
 /// </summary>
-public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, Func<World, string, string?>? bedClip = null)
+public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngPurpose purpose = default,
+    Func<World, string, string?>? bedClip = null)
     : ITickSystem, IStateHashed, IModSaveData
 {
     /// <summary>
@@ -61,11 +64,34 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, Func
             return;
         }
 
-        var sleeper = Book.Of(world.LastingIds.GetOrGive(table.IdOf(slot)));
+        var who = table.IdOf(slot);
+        var lasting = world.LastingIds.GetOrGive(who);
+        var sleeper = Book.Of(lasting);
         sleeper.Activity = Activities.Of(cold, hot.Velocity, bed => _bedClip(world, bed));
-        bool overloaded = cold.Fighter?.EncumbranceFactor < 1;
-        sleeper.Stamina = Math.Clamp(sleeper.Stamina + StaminaRates.PerHour(settings, sleeper.Activity, overloaded) * hours, 0, StaminaRates.Full);
+        BathRest.Take(world, who, sleeper, settings);
+        Spend(world, who, cold, sleeper, hours);
+
+        if (Collapse.Due(sleeper, cold))
+        {
+            ulong roll = Rng.Hash(world.Seed, lasting.Value, purpose, (ulong)world.Tick);
+            Collapse.Fall(world, slot, sleeper, roll, settings);
+        }
+
+        SleeperEffects.Track(sleeper);
+        SleeperEffects.Show(world, who, sleeper, world.Tick % SleeperEffects.EveryTicks == 0);
         meter?.Set(cold, StaminaMeter.Reading(sleeper));
+    }
+
+    /// <summary>
+    /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster.
+    /// </summary>
+    void Spend(World world, CharacterId who, CharacterCold cold, Sleeper sleeper, float hours)
+    {
+        bool overloaded = cold.Fighter?.EncumbranceFactor < 1;
+        float rate = StaminaRates.PerHour(settings, sleeper.Activity, overloaded);
+        if (rate < 0 && SleepEffects.Exhausted.On(world, who) is not null) rate *= Collapse.ExhaustedDrain;
+
+        sleeper.Stamina = Math.Clamp(sleeper.Stamina + rate * hours, 0, StaminaRates.Full);
     }
 
     /// <summary>

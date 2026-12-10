@@ -1,3 +1,4 @@
+using KenZzz.Effects;
 using KenZzz.Stamina;
 using Meitou.Modding;
 using Meitou.Simulation;
@@ -5,7 +6,8 @@ using Meitou.Simulation;
 namespace KenZzz;
 
 /// <summary>
-/// The mod's entry, named by "entry" in meitou.json: the settings, the Stamina meter and the system that keeps it (docs/kenzzz.md).
+/// The mod's entry, named by "entry" in meitou.json: the settings, the Stamina meter, the sleep effects and the system that keeps them
+/// (docs/kenzzz.md).
 /// </summary>
 public sealed class KenZzzMod : IMod
 {
@@ -25,13 +27,15 @@ public sealed class KenZzzMod : IMod
     public const string MeterLabel = "Stamina";
 
     /// <summary>
-    /// Registers the settings, the meter, then the system at the end of the tick, after the other systems have moved, fought and put people to bed.
+    /// Registers the settings, the meter, the effects, then the system at the end of the tick, after the other systems have moved, fought and put
+    /// people to bed.
     /// </summary>
     public void Initialize(ModContext context)
     {
         var settings = new KenZzzSettings();
         context.AddSettings(settings);
         var meter = context.AddMedicalMeter(MeterLabel);
-        context.AddSystem(SystemName, _ => new StaminaSystem(settings, meter), SystemAnchor.End);
+        foreach (var effect in SleepEffects.All) context.AddStatusEffect(effect);
+        context.AddSystem(SystemName, _ => new StaminaSystem(settings, meter, context.RngPurpose), SystemAnchor.End);
     }
 }
