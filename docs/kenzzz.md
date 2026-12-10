@@ -26,9 +26,10 @@ awake drain by 1.25. Stamina stays between 0 and 100.
 
 ## Sleeping in shifts
 
-A squad sharing bedrolls sleeps in turns, so those who slept first keep watch at half the drain. With **Sleep in shifts** (on by default), after
-midnight and before sunrise (hour of day below 12 and not `World.Daytime`), a character at 80 stamina or more that lay in a bed or bedroll
-(not a cage) within the last 6 game hours loses stamina at half its awake rate. It stops at sunrise or once stamina drops below 80.
+A squad sharing bedrolls sleeps in turns, so those who slept first keep watch without losing their rest. With **Sleep in shifts** (on by
+default), after midnight and before sunrise (hour of day below 12 and not `World.Daytime`), a character at 80 stamina or more that lay in a bed
+or bedroll (not a cage) within the last 6 game hours goes on watch. Until sunrise it loses stamina at half its awake rate and never drops below
+80, however long ago it got up. The watch ends at sunrise or when the setting is turned off.
 
 ## Effects
 
@@ -119,7 +120,7 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 ## Saves
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 5: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest and its last time in a bed or bedroll; then the
-Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed) still load. A layout
-newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
+Layout 6: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
+end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll and whether it
+is on watch; then the Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed; 5:
+no watch) still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.

@@ -149,16 +149,19 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     }
 
     /// <summary>
-    /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster, sleeping in shifts half as fast.
+    /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster; a watch while sleeping in shifts
+    /// drains half as fast and holds at 80.
     /// </summary>
     void Spend(World world, CharacterId who, CharacterCold cold, Sleeper sleeper, float hours)
     {
         bool overloaded = cold.Fighter?.EncumbranceFactor < 1;
         float rate = StaminaRates.PerHour(settings, sleeper.Activity, overloaded);
         if (rate < 0 && SleepEffects.Exhausted.On(world, who) is not null) rate *= Collapse.ExhaustedDrain;
-        if (rate < 0 && ShiftSleep.Holds(world, sleeper, settings)) rate *= ShiftSleep.DrainShare;
+        bool watching = ShiftSleep.Track(world, sleeper, settings);
+        if (rate < 0 && watching) rate *= ShiftSleep.DrainShare;
 
         sleeper.Stamina = Math.Clamp(sleeper.Stamina + rate * hours, 0, StaminaRates.Full);
+        if (watching) sleeper.Stamina = ShiftSleep.Hold(sleeper.Stamina);
     }
 
     /// <summary>
