@@ -1,0 +1,10 @@
+{
+  "id": "kenzzz",
+  "version": "0.7.0",
+  "apiVersion": 3,
+  "gameVersion": ">=0.27.1",
+  "assemblies": [
+    "KenZzz.dll"
+  ],
+  "entry": "KenZzz.KenZzzMod"
+}
