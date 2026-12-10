@@ -57,6 +57,12 @@ public sealed class KenZzzSettings
     public float ReliefHours { get; set; } = 6;
 
     /// <summary>
+    /// Whether Sleep when tired may send people to beds they pay rent for (inn beds).
+    /// </summary>
+    [Setting("Pay for beds", Hint = "Sleep when tired may also rent an inn bed when no free bed is near. Rent is paid as for your own Sleep order.")]
+    public bool PayForBeds { get; set; }
+
+    /// <summary>
     /// Whether the player's animals tire too.
     /// </summary>
     [Setting("Animals tire", Hint = "Your animals need sleep as well.")]

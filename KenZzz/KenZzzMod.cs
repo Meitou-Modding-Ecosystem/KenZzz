@@ -1,3 +1,4 @@
+using KenZzz.Bedtime;
 using KenZzz.Effects;
 using KenZzz.Stamina;
 using Meitou.Modding;
@@ -27,8 +28,8 @@ public sealed class KenZzzMod : IMod
     public const string MeterLabel = "Stamina";
 
     /// <summary>
-    /// Registers the settings, the meter, the effects, then the system at the end of the tick, after the other systems have moved, fought and put
-    /// people to bed.
+    /// Registers the settings, the meter, the effects, the Sleep when tired button, then the system at the end of the tick, after the other
+    /// systems have moved, fought and put people to bed.
     /// </summary>
     public void Initialize(ModContext context)
     {
@@ -36,6 +37,10 @@ public sealed class KenZzzMod : IMod
         context.AddSettings(settings);
         var meter = context.AddMedicalMeter(MeterLabel);
         foreach (var effect in SleepEffects.All) context.AddStatusEffect(effect);
-        context.AddSystem(SystemName, _ => new StaminaSystem(settings, meter, context.RngPurpose), SystemAnchor.End);
+
+        var view = new SleepWhenTiredView();
+        context.AddUi(new SleepOptionUi(view));
+        context.AddSystem(SystemName, build => new StaminaSystem(settings, meter, context.RngPurpose, relations: build.Data.Relations, view: view),
+            SystemAnchor.End);
     }
 }

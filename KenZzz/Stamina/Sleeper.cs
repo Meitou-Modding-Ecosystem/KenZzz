@@ -43,6 +43,11 @@ public sealed class Sleeper
     public Activity Activity { get; set; }
 
     /// <summary>
+    /// The game hour Sleep when tired last sent it to bed (not saved).
+    /// </summary>
+    public double SentAt { get; set; } = double.NegativeInfinity;
+
+    /// <summary>
     /// The Tired stacks last put on (0: none; -1: unknown, as after a load, so the first update puts them on). Not saved.
     /// </summary>
     public int TiredShown { get; set; } = -1;
