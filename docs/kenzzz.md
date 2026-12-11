@@ -62,7 +62,7 @@ Without Bathhouse nothing happens.
 
 ## Sleep when tired
 
-A tick button on the squad overview's AI tab (`AddSquadAiOptions`), off by default, for the player's whole faction as the game's own options
+A tick button on the squad overview's AI tab (`AddSquadAiOptions`), on by default, for the player's whole faction as the game's own options
 are; saved with the game. Every update, a player character at 20 stamina or less (Weary) that is awake, on its feet, not fighting, carrying or
 carried, not in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
 (`FixtureRegistry.FindBed`), through the player's own Sleep order (`World.GiveOrder` with `TaskType.UseBed`). So walking, rent, power and lying
@@ -120,11 +120,12 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 
 ## Saves
 
-Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 6: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll and whether it
-is on watch; then the Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed; 5:
-no watch) still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
+Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash. Layout
+6: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's end, the
+Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll and whether it is on
+watch; then the Sleep when tired option (on in a game that saved none). Older layouts (1: id and stamina; 2: no last rest or option; 3: no last
+rest; 4: no last bed; 5: no watch) still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is
+dropped.
 
 ## Workshop page
 

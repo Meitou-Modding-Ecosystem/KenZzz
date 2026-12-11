@@ -14,9 +14,9 @@ public sealed record SleepWhenTiredCommand(bool On) : SimCommand;
 public sealed class SleepWhenTiredView
 {
     /// <summary>
-    /// The published value.
+    /// The published value; before the first, the option's default.
     /// </summary>
-    volatile bool _on;
+    volatile bool _on = Stamina.StaminaBook.SleepWhenTiredByDefault;
 
     /// <summary>
     /// Whether the option is on, as last published.
