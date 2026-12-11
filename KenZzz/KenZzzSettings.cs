@@ -65,9 +65,9 @@ public sealed class KenZzzSettings
     public float ReliefHours { get; set; } = 6;
 
     /// <summary>
-    /// Whether Sleep when tired may send people to beds they pay rent for (inn beds).
+    /// Whether Auto-Sleep may send people to beds they pay rent for (inn beds).
     /// </summary>
-    [Setting("Pay for beds", Hint = "Sleep when tired may also rent an inn bed when no free bed is near. Rent is paid as for your own Sleep order.")]
+    [Setting("Pay for beds", Hint = "Auto-Sleep may also rent an inn bed when no free bed is near. Rent is paid as for your own Sleep order.")]
     public bool PayForBeds { get; set; }
 
     /// <summary>

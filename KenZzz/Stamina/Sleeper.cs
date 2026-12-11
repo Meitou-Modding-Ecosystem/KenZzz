@@ -58,6 +58,12 @@ public sealed class Sleeper
     public bool OnWatch { get; set; }
 
     /// <summary>
+    /// The bed Auto-Sleep sent it to, while it walks there or lies in a bed; none once it is up, or when a player's order replaced the trip. Only
+    /// a sleeper Auto-Sleep put to bed gets up on its own (<see cref="KenZzz.Bedtime.Beds.WakesOnItsOwn"/>).
+    /// </summary>
+    public string? AutoBed { get; set; }
+
+    /// <summary>
     /// The game hour of its last bark (not saved).
     /// </summary>
     public double LastBark { get; set; } = double.NegativeInfinity;
@@ -73,7 +79,7 @@ public sealed class Sleeper
     public bool InComa { get; set; }
 
     /// <summary>
-    /// The game hour Sleep when tired last sent it to bed (not saved).
+    /// The game hour Auto-Sleep last sent it to bed (not saved).
     /// </summary>
     public double SentAt { get; set; } = double.NegativeInfinity;
 
