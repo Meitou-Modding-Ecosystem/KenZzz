@@ -27,9 +27,14 @@ public sealed class StaminaBook
     public int Count => _sleepers.Count;
 
     /// <summary>
+    /// The Sleep when tired option's value in a game that has not saved one: on.
+    /// </summary>
+    public const bool SleepWhenTiredByDefault = true;
+
+    /// <summary>
     /// The squad AI tab's Sleep when tired option for the player's faction.
     /// </summary>
-    public bool SleepWhenTired { get; set; }
+    public bool SleepWhenTired { get; set; } = SleepWhenTiredByDefault;
 
     /// <summary>
     /// The sleeper of <paramref name="id"/>, made fully rested the first time it is asked for.
@@ -92,7 +97,7 @@ public sealed class StaminaBook
     public void Read(Stream stream)
     {
         _sleepers.Clear();
-        SleepWhenTired = false;
+        SleepWhenTired = SleepWhenTiredByDefault;
         using var r = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
         int version = r.ReadInt32();
         if (version is < 1 or > SaveVersion) return;

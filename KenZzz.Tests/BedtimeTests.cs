@@ -102,13 +102,51 @@ public sealed class BedtimeTests
     #region The option
 
     [Fact]
+    public void The_option_is_on_in_a_game_that_saved_none()
+    {
+        Assert.True(new StaminaSystem(new KenZzzSettings(), meter: null).Book.SleepWhenTired);
+        Assert.True(new SleepWhenTiredView().On);
+
+        var book = new StaminaBook();
+        using var layout2 = new MemoryStream();
+        using (var w = new BinaryWriter(layout2, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            w.Write(2);
+            w.Write(0);
+        }
+
+        book.SleepWhenTired = false;
+        book.Read(new MemoryStream(layout2.ToArray()));
+
+        Assert.True(book.SleepWhenTired);
+    }
+
+    [Fact]
+    public void A_saved_off_stays_off()
+    {
+        var saved = new StaminaBook { SleepWhenTired = false };
+        var loaded = new StaminaBook();
+        using (var stream = new MemoryStream())
+        {
+            saved.Write(stream);
+            loaded.Read(new MemoryStream(stream.ToArray()));
+        }
+
+        Assert.False(loaded.SleepWhenTired);
+    }
+
+    [Fact]
     public void The_command_turns_the_option_on_and_publishes_it()
     {
         var view = new SleepWhenTiredView();
         var system = new StaminaSystem(new KenZzzSettings(), meter: null, view: view);
         var world = NewWorld().World;
 
-        system.Inputs(world, [new SleepWhenTiredCommand(true) { Tick = 0 }]);
+        system.Inputs(world, [new SleepWhenTiredCommand(false) { Tick = 0 }]);
+        Assert.False(system.Book.SleepWhenTired);
+        Assert.False(view.On);
+
+        system.Inputs(world, [new SleepWhenTiredCommand(true) { Tick = 1 }]);
 
         Assert.True(system.Book.SleepWhenTired);
         Assert.True(view.On);
