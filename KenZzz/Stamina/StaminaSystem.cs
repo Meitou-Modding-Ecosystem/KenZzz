@@ -48,12 +48,13 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     Dictionary<CharacterId, PanelReading> _readings = [];
 
     /// <summary>
-    /// Applies the Auto-Sleep presses.
+    /// Applies the Auto-Sleep presses, and fills the stamina of characters the game's debug heal heals.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         foreach (var command in commands)
         {
+            if (command is DebugHeal heal) HealCheats.Restore(world, Book, heal);
             if (command is not SleepWhenTiredCommand option) continue;
             Book.SleepWhenTired = option.On;
             view?.Publish(option.On);
@@ -151,7 +152,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
     /// <summary>
     /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster; a watch while sleeping in shifts
-    /// drains half as fast and holds at 80.
+    /// drains half as fast and holds at 80; the debug "Auto heal" keeps it full.
     /// </summary>
     void Spend(World world, CharacterId who, CharacterCold cold, Sleeper sleeper, float hours)
     {
@@ -163,6 +164,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
         sleeper.Stamina = Math.Clamp(sleeper.Stamina + rate * hours, 0, StaminaRates.Full);
         if (watching) sleeper.Stamina = ShiftSleep.Hold(sleeper.Stamina);
+        if (HealCheats.AutoHeals(world, cold)) sleeper.Stamina = StaminaRates.Full;
     }
 
     /// <summary>

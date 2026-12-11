@@ -79,6 +79,11 @@ player orders to bed, or whose trip to bed the player replaced with another orde
 **Pay for beds** (off by default) lets Auto-Sleep's search, and only that search, take a bed the player rents (an inn bed) when the rent is paid
 or the player has the money: the mod's bed filter (`IBedFilter`) admits it. The Sleep order pays the rent as it does for the player.
 
+## Heal cheats
+
+The game's debug heals restore stamina too: while **Auto heal** is on (`PlayerState.AutoHeal`: the F10 menu's tick, or the console's gigachad
+mode), every player character that tires stays at 100; a one-off heal (`DebugHeal`) fills the stamina of each character it heals.
+
 ## Barks
 
 A player character says a line over its head (`World.Bark`) when stamina first drops to Drowsy (40), when it first drops to Spent (5) and when
