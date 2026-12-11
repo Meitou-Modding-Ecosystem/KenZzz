@@ -5,7 +5,7 @@ using Meitou.Game.Ui;
 namespace KenZzz;
 
 /// <summary>
-/// The mod's interface: the Sleep when tired button on the squad AI tab and the sleep text on the character panel.
+/// The mod's interface: the Auto-Sleep button on the squad AI tab and the sleep text on the character panel.
 /// </summary>
 public sealed class KenZzzUi(SleepOptionUi option, SleepPanel panel) : IUiExtension
 {

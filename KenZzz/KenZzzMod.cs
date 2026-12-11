@@ -30,7 +30,7 @@ public sealed class KenZzzMod : IMod
     public const string MeterLabel = "Stamina";
 
     /// <summary>
-    /// Registers the settings, the meter, the effects, the Sleep when tired button and the panel text, then the system at the end of the tick,
+    /// Registers the settings, the meter, the effects, the Auto-Sleep button and the panel text, then the system at the end of the tick,
     /// after the other systems have moved, fought and put people to bed.
     /// </summary>
     public void Initialize(ModContext context)

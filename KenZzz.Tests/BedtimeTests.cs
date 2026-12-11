@@ -1,14 +1,17 @@
+using System.Reflection;
 using KenZzz.Bedtime;
 using KenZzz.Stamina;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
+using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Locks;
+using Meitou.Simulation.Player;
 using static KenZzz.Tests.TestWorld;
 
 namespace KenZzz.Tests;
 
 /// <summary>
-/// Sleep when tired and getting up (docs/kenzzz.md "Sleep when tired", "Getting up"): who is sent to bed, who gets up, the bed filter that lets
+/// Auto-Sleep (docs/kenzzz.md "Auto-Sleep"): who is sent to bed, who gets up, the bed filter that lets
 /// only the mod's own search rent an inn bed, and the option's button, command, publishing and save.
 /// </summary>
 public sealed class BedtimeTests
@@ -87,7 +90,7 @@ public sealed class BedtimeTests
     #region Getting up
 
     [Fact]
-    public void A_healed_player_at_full_stamina_in_bed_gets_up()
+    public void A_healed_player_at_full_stamina_in_bed_is_rested()
     {
         var full = new Sleeper { Stamina = StaminaRates.Full };
 
@@ -95,6 +98,107 @@ public sealed class BedtimeTests
         Assert.False(Beds.Rested(Cold(held: HeldState.Bed, inWhat: "bed"), new Sleeper { Stamina = 99.5f }));
         Assert.False(Beds.Rested(Cold(), full));
         Assert.False(Beds.Rested(Cold(player: false, held: HeldState.Bed, inWhat: "bed"), full));
+    }
+
+    [Fact]
+    public void Only_a_member_Auto_Sleep_put_to_bed_gets_up_and_only_with_it_on()
+    {
+        var inBed = Cold(held: HeldState.Bed, inWhat: "bed");
+        var auto = new Sleeper { Stamina = StaminaRates.Full, AutoBed = "bed" };
+        var ordered = new Sleeper { Stamina = StaminaRates.Full };
+
+        Assert.True(Beds.WakesOnItsOwn(inBed, auto, option: true));
+        Assert.False(Beds.WakesOnItsOwn(inBed, auto, option: false));
+        Assert.False(Beds.WakesOnItsOwn(inBed, ordered, option: true));
+    }
+
+    [Fact]
+    public void The_bed_is_kept_on_the_way_and_in_bed_and_forgotten_after()
+    {
+        var sleeper = new Sleeper { AutoBed = "bed" };
+
+        var walking = Cold();
+        Queue(walking, TaskType.UseBed, "bed");
+        Beds.Track(walking, sleeper);
+        Assert.Equal("bed", sleeper.AutoBed);
+
+        Beds.Track(Cold(held: HeldState.Bed, inWhat: "bed"), sleeper);
+        Assert.Equal("bed", sleeper.AutoBed);
+
+        Beds.Track(Cold(), sleeper);
+        Assert.Null(sleeper.AutoBed);
+    }
+
+    [Fact]
+    public void A_players_order_replacing_the_trip_makes_the_bed_the_players()
+    {
+        var sleeper = new Sleeper { AutoBed = "bed" };
+        var redirected = Cold();
+        Queue(redirected, TaskType.UseBed, "other bed");
+
+        Beds.Track(redirected, sleeper);
+
+        Assert.Null(sleeper.AutoBed);
+    }
+
+    [Fact]
+    public void The_system_forgets_the_bed_of_a_member_that_got_up()
+    {
+        var (world, system) = NewWorld();
+        var up = Put(world);
+        var lying = Put(world, held: HeldState.Bed, inWhat: "bed");
+        system.Book.Of(LastingOf(world, up)).AutoBed = "bed";
+        system.Book.Of(LastingOf(world, lying)).AutoBed = "bed";
+
+        system.SlowWorld(world);
+
+        Assert.Null(system.Book.Find(LastingOf(world, up))!.AutoBed);
+        Assert.Equal("bed", system.Book.Find(LastingOf(world, lying))!.AutoBed);
+    }
+
+    [Fact]
+    public void Layout_7_keeps_the_Auto_Sleep_bed()
+    {
+        var book = new StaminaBook();
+        book.Of(new LastingId(5)).AutoBed = "inn bed";
+        book.Of(new LastingId(6));
+
+        var loaded = new StaminaBook();
+        using (var saved = new MemoryStream())
+        {
+            book.Write(saved);
+            loaded.Read(new MemoryStream(saved.ToArray()));
+        }
+
+        Assert.Equal("inn bed", loaded.Find(new LastingId(5))!.AutoBed);
+        Assert.Null(loaded.Find(new LastingId(6))!.AutoBed);
+    }
+
+    /// <summary>
+    /// Puts a player's order to <paramref name="site"/> at the front of the character's queue (the queue's adder is the engine's own).
+    /// </summary>
+    static void Queue(CharacterCold cold, TaskType row, string site)
+    {
+        var add = typeof(OrderQueue).GetMethod("Add", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        add.Invoke(cold.OrderQueue, [new OrderEntry(row, new NoOwner()) { Site = site }]);
+    }
+
+    /// <summary>
+    /// An order owner that runs nothing: the tests only read the queue.
+    /// </summary>
+    sealed class NoOwner : IOrderOwner
+    {
+        /// <summary>
+        /// Never runs.
+        /// </summary>
+        public OrderCheck CanRun(World world, int slot, OrderEntry order) => OrderCheck.Gone;
+
+        /// <summary>
+        /// Starts nothing.
+        /// </summary>
+        public void Start(World world, int slot, OrderEntry order)
+        {
+        }
     }
 
     #endregion
