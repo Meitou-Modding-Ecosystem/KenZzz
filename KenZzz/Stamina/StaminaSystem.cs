@@ -48,15 +48,37 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     Dictionary<CharacterId, PanelReading> _readings = [];
 
     /// <summary>
-    /// Applies the Auto-Sleep presses.
+    /// Applies the Auto-Sleep presses, and fills the stamina of everyone the debug menu's Heal or Heal fully (and the console's <c>heal</c>)
+    /// heals.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         foreach (var command in commands)
         {
-            if (command is not SleepWhenTiredCommand option) continue;
-            Book.SleepWhenTired = option.On;
-            view?.Publish(option.On);
+            switch (command)
+            {
+                case SleepWhenTiredCommand option:
+                    Book.SleepWhenTired = option.On;
+                    view?.Publish(option.On);
+                    break;
+                case DebugHeal heal:
+                    Rest(world, heal.Characters);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Fills the stamina of the tracked <paramref name="characters"/>; one not tracked yet is already rested.
+    /// </summary>
+    void Rest(World world, IReadOnlyList<CharacterId> characters)
+    {
+        var table = world.Characters;
+        foreach (var id in characters)
+        {
+            if (table.TryResolveNext(id, out int slot) && table.Cold(slot) is { LastingId.IsNone: false } cold &&
+                Book.Find(cold.LastingId) is { } sleeper)
+                sleeper.Stamina = StaminaRates.Full;
         }
     }
 

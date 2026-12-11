@@ -16,6 +16,28 @@ namespace KenZzz.Tests;
 /// </summary>
 public sealed class StaminaSystemTests
 {
+    #region Debug heal
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_debug_heal_fills_the_healed_characters_stamina(bool limbs)
+    {
+        var (world, system) = NewWorld();
+        var healed = Put(world, velocity: new Vector3(10, 0, 0));
+        var other = Put(world, velocity: new Vector3(10, 0, 0));
+        Run(world, system, hours: 10);
+        float tired = StaminaOf(world, system, other);
+        Assert.True(tired < 80, $"stamina {tired}");
+
+        system.Inputs(world, [new DebugHeal([healed], limbs) { Tick = world.Tick }]);
+
+        Assert.Equal(StaminaRates.Full, StaminaOf(world, system, healed));
+        Assert.Equal(tired, StaminaOf(world, system, other));
+    }
+
+    #endregion
+
     #region Pace
 
     [Fact]

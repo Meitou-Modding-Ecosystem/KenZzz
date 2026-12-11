@@ -25,6 +25,9 @@ Carrying more than the character can (`Fighter.EncumbranceFactor` below 1) adds 
 awake drain by 1.25. Stamina stays between 0 and 100. With the default pace, a character up at 6 am and in bed at 10 pm ends the day above
 40, so without Tired, after 16 hours of walking (54) or labour (41); only a day of running (31) or fighting makes it Drowsy.
 
+The debug menu's **Heal** and **Heal fully** (Ctrl+F10) and the console's `heal` also fill the healed characters' stamina to 100: the
+system reads their `DebugHeal` command in its inputs step, so it needs no patch.
+
 ## Sleeping in shifts
 
 A squad sharing bedrolls sleeps in turns, so those who slept first keep watch without losing their rest. With **Sleep in shifts** (on by
