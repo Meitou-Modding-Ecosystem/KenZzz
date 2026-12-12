@@ -141,13 +141,13 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     }
 
     /// <summary>
-    /// With Auto-Sleep on, gets a rested member it put to bed up, or sends a weary one to bed.
+    /// With Auto-Sleep on, gets a rested member it put to bed up, or sends a weary one (or after dark one below Sleep at Night) to bed.
     /// </summary>
     void GoToBedOrGetUp(World world, int slot, CharacterCold cold, Sleeper sleeper)
     {
         Beds.Track(cold, sleeper);
         if (Beds.WakesOnItsOwn(cold, sleeper, Book.SleepWhenTired)) Beds.GetUp(world, slot);
-        else if (Beds.Due(world, cold, sleeper, Book.SleepWhenTired)) _beds.Send(world, slot, sleeper);
+        else if (Beds.Due(world, cold, sleeper, Book.SleepWhenTired, settings.SleepAtNight)) _beds.Send(world, slot, sleeper);
     }
 
     /// <summary>

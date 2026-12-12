@@ -1,3 +1,4 @@
+using GutenStructure.WhatsNew;
 using KenZzz.Bedtime;
 using KenZzz.Effects;
 using KenZzz.Stamina;
@@ -36,7 +37,7 @@ public sealed class KenZzzMod : IMod
     public void Initialize(ModContext context)
     {
         var settings = new KenZzzSettings();
-        context.AddSettings(settings);
+        WhatsNewWindow.Add(context, context.AddSettings(settings));
         var meter = context.AddMedicalMeter(MeterLabel);
         foreach (var effect in SleepEffects.All) context.AddStatusEffect(effect);
 
