@@ -65,6 +65,13 @@ public sealed class KenZzzSettings
     public float ReliefHours { get; set; } = 6;
 
     /// <summary>
+    /// The stamina below which Auto-Sleep also sends people to bed after dark; 0 adds nothing (docs/kenzzz.md "Auto-Sleep").
+    /// </summary>
+    [Setting("Sleep at Night", Hint = "With Auto-Sleep on, anyone below this much stamina after dark looks for a bed. At 0 it does nothing.", Min = 0,
+        Max = 100, Step = 5)]
+    public float SleepAtNight { get; set; }
+
+    /// <summary>
     /// Whether Auto-Sleep may send people to beds they pay rent for (inn beds).
     /// </summary>
     [Setting("Pay for beds", Hint = "Auto-Sleep may also rent an inn bed when no free bed is near. Rent is paid as for your own Sleep order.")]
@@ -80,4 +87,15 @@ public sealed class KenZzzSettings
     /// Whether characters outside the player's faction tire. Not on the Settings screen yet: off for everyone until it is shown.
     /// </summary>
     public bool Npcs { get; set; }
+
+    /// <summary>
+    /// The mod version whose What's new window the player closed ("" for none; GutenStructure docs/whats-new.md). Never shown in the menu.
+    /// </summary>
+    [Setting("What's new seen at", VisibleWhen = nameof(HideSeenVersion))]
+    public string SeenVersion { get; set; } = "";
+
+    /// <summary>
+    /// Always false: hides <see cref="SeenVersion"/> from the settings page.
+    /// </summary>
+    public bool HideSeenVersion => false;
 }

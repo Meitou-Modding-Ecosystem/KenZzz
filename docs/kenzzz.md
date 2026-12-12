@@ -71,6 +71,9 @@ in a bed or cage and has no order of the player's queued is sent to the best fre
 in are the game's. A member working a job is sent too; its job list is not touched, so it picks up again once up. Two members are never sent to
 the same bed in one update, and one that did not get there is sent again after a game hour.
 
+**Sleep at Night** (0 to 100, default 0) raises that line after dark (the game's own night, `World.Daytime` false): a member below it is sent
+to bed the same way. At 0 it adds nothing, and with Auto-Sleep off it does nothing.
+
 Getting up: a member Auto-Sleep sent to bed gets up at 100 stamina, by the player's move order to the spot it lies on; one still healing stays
 until the game's own rule counts it healed (rested level above 0.9, a part within 0.5 of its maximum counting as full). Auto-Sleep remembers the
 bed while the member walks there (its front order is that Sleep order) or lies in a bed, and forgets it once neither holds, so a member the
@@ -121,6 +124,7 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 | Stamina from a massage | 80 | 0 to 100 |
 | Relief after a bath or massage | 6 | 0 to 24 |
 | Sleep in shifts | on | |
+| Sleep at Night | 0 | 0 to 100 |
 | Pay for beds | off | |
 | Animals tire | off | |
 
@@ -139,3 +143,9 @@ The Steam Workshop description is `docs/workshop/description.bbcode` (Steam's BB
 ([publishing](steam-workshop.md)). steamcmd keeps its line breaks and ends a value at a double quote, so it has none. Its pictures are files in
 `docs/workshop/` linked from `beta` on raw.githubusercontent.com: replacing a file there changes the page with no upload. The item's preview
 is `docs/workshop/preview.png` (512 x 512, under Steam's 1 MB).
+
+## What's new
+
+Once a world runs, when the mod is newer than the version the player last saw, the shared What's new window (GutenStructure
+docs/whats-new.md) lists each release since from `KenZzz/changes.json` (newest first). Its X, Esc or a click outside it closes it and keeps
+the version in the hidden setting `SeenVersion`. Each player-facing version bump adds an entry at the top.
