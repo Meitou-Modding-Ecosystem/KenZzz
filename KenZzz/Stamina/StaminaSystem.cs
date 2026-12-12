@@ -13,7 +13,7 @@ namespace KenZzz.Stamina;
 /// <summary>
 /// Keeps every tracked character's stamina (docs/kenzzz.md "Stamina"): every <see cref="UpdateTicks"/> ticks, after every other system, each
 /// character in the world that tires takes any rest from the Bathhouse, spends or regains stamina for what it is doing, collapses at 0, and gets
-/// its effects and Stamina bar; with Sleep when tired a weary member is sent to bed, and a rested one gets up. Saved and hashed by lasting id;
+/// its effects and Stamina bar; with Auto-Sleep a weary member is sent to bed and gets up rested. Saved and hashed by lasting id;
 /// <paramref name="purpose"/> keys its collapse rolls, <paramref name="relations"/> are the bed search's, <paramref name="view"/> shows the AI tab
 /// the option, <paramref name="panel"/> the character panel the readings.
 /// </summary>
@@ -48,12 +48,13 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     Dictionary<CharacterId, PanelReading> _readings = [];
 
     /// <summary>
-    /// Applies the Sleep when tired presses.
+    /// Applies the Auto-Sleep presses, and fills the stamina of characters the game's debug heal heals.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         foreach (var command in commands)
         {
+            if (command is DebugHeal heal) HealCheats.Restore(world, Book, heal);
             if (command is not SleepWhenTiredCommand option) continue;
             Book.SleepWhenTired = option.On;
             view?.Publish(option.On);
@@ -140,17 +141,18 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     }
 
     /// <summary>
-    /// Gets a rested member up; else sends a weary one to bed when Sleep when tired is on.
+    /// With Auto-Sleep on, gets a rested member it put to bed up, or sends a weary one to bed.
     /// </summary>
     void GoToBedOrGetUp(World world, int slot, CharacterCold cold, Sleeper sleeper)
     {
-        if (Beds.Rested(cold, sleeper)) Beds.GetUp(world, slot);
+        Beds.Track(cold, sleeper);
+        if (Beds.WakesOnItsOwn(cold, sleeper, Book.SleepWhenTired)) Beds.GetUp(world, slot);
         else if (Beds.Due(world, cold, sleeper, Book.SleepWhenTired)) _beds.Send(world, slot, sleeper);
     }
 
     /// <summary>
     /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster; a watch while sleeping in shifts
-    /// drains half as fast and holds at 80.
+    /// drains half as fast and holds at 80; the debug "Auto heal" keeps it full.
     /// </summary>
     void Spend(World world, CharacterId who, CharacterCold cold, Sleeper sleeper, float hours)
     {
@@ -162,6 +164,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
         sleeper.Stamina = Math.Clamp(sleeper.Stamina + rate * hours, 0, StaminaRates.Full);
         if (watching) sleeper.Stamina = ShiftSleep.Hold(sleeper.Stamina);
+        if (HealCheats.AutoHeals(world, cold)) sleeper.Stamina = StaminaRates.Full;
     }
 
     /// <summary>

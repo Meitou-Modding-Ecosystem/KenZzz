@@ -3,7 +3,7 @@ using Meitou.Game.Ui;
 namespace KenZzz.Bedtime;
 
 /// <summary>
-/// The Sleep when tired tick button on the squad overview's AI tab (docs/kenzzz.md "Sleep when tired"), for the player's whole faction as the
+/// The Auto-Sleep tick button on the squad overview's AI tab (docs/kenzzz.md "Auto-Sleep"), for the player's whole faction as the
 /// game's own options are. A press queues <see cref="SleepWhenTiredCommand"/>; the system applies and saves it.
 /// </summary>
 public sealed class SleepOptionUi(SleepWhenTiredView view)
@@ -11,7 +11,7 @@ public sealed class SleepOptionUi(SleepWhenTiredView view)
     /// <summary>
     /// The button's caption.
     /// </summary>
-    public const string Caption = "Sleep when tired";
+    public const string Caption = "Auto-Sleep";
 
     /// <summary>
     /// The button's tooltip.
