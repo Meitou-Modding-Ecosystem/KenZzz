@@ -9,14 +9,14 @@ using Meitou.Simulation.Player;
 namespace KenZzz.Bedtime;
 
 /// <summary>
-/// Sending the player's tired people to bed and getting them up (docs/kenzzz.md "Sleep when tired", "Getting up"). Both go through the player's own
+/// Auto-Sleep: sending the player's tired people to bed and getting them up (docs/kenzzz.md "Auto-Sleep"). Both go through the player's own
 /// orders (<see cref="World.GiveOrder(CharacterId, TaskType, CharacterId?, string?, System.Numerics.Vector3, bool)"/>), so walking, rent, power
 /// and lying in are the game's, and job lists are never touched.
 /// </summary>
 public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
 {
     /// <summary>
-    /// The stamina at or below which Sleep when tired sends a member to bed: Weary.
+    /// The stamina at or below which Auto-Sleep sends a member to bed: Weary.
     /// </summary>
     public const float SendAt = 20;
 
@@ -84,8 +84,30 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
 
         if (bed is null) return false;
         _taken.Add(bed.Id);
-        return world.GiveOrder(who, TaskType.UseBed, site: bed.Id).Verdict == OrderVerdict.Run;
+        if (world.GiveOrder(who, TaskType.UseBed, site: bed.Id).Verdict != OrderVerdict.Run) return false;
+
+        sleeper.AutoBed = bed.Id;
+        return true;
     }
+
+    /// <summary>
+    /// Forgets the bed Auto-Sleep sent the member to once it is neither lying in a bed nor on its way there (it got up, or a player's order
+    /// replaced the trip), so a bed the player orders it into later is the player's.
+    /// </summary>
+    public static void Track(CharacterCold cold, Sleeper sleeper)
+    {
+        if (sleeper.AutoBed is not { } bed || cold.InSomething == HeldState.Bed) return;
+        if (cold.OrderQueue.Front is { Row: TaskType.UseBed } front && front.Site == bed) return;
+
+        sleeper.AutoBed = null;
+    }
+
+    /// <summary>
+    /// Whether the member gets up on its own now: Auto-Sleep on, put to bed by Auto-Sleep (never by the player's own Sleep order) and
+    /// <see cref="Rested"/>.
+    /// </summary>
+    public static bool WakesOnItsOwn(CharacterCold cold, Sleeper sleeper, bool option) =>
+        option && sleeper.AutoBed is not null && Rested(cold, sleeper);
 
     /// <summary>
     /// The bed filter's answer: the game's, except that the search <see cref="Send"/> runs with Pay for beds on also takes a bed the player can rent

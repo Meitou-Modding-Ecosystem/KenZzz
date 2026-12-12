@@ -11,10 +11,10 @@ public sealed class StaminaBook
 {
     /// <summary>
     /// The save layout's version: 1 holds each character's lasting id and stamina; 2 adds its collapses, relief, Bathhouse timers and good sleep;
-    /// 3 adds the Sleep when tired option after the sleepers; 4 adds each sleeper's last rest; 5 its last time
-    /// in a bed or bedroll; 6 whether it is keeping watch.
+    /// 3 adds the Auto-Sleep option after the sleepers; 4 adds each sleeper's last rest; 5 its last time
+    /// in a bed or bedroll; 6 whether it is keeping watch; 7 the bed Auto-Sleep sent it to.
     /// </summary>
-    public const int SaveVersion = 6;
+    public const int SaveVersion = 7;
 
     /// <summary>
     /// The sleepers by lasting id.
@@ -27,9 +27,14 @@ public sealed class StaminaBook
     public int Count => _sleepers.Count;
 
     /// <summary>
-    /// The squad AI tab's Sleep when tired option for the player's faction.
+    /// The Auto-Sleep option's value in a game that has not saved one: on.
     /// </summary>
-    public bool SleepWhenTired { get; set; }
+    public const bool SleepWhenTiredByDefault = true;
+
+    /// <summary>
+    /// The squad AI tab's Auto-Sleep option for the player's faction.
+    /// </summary>
+    public bool SleepWhenTired { get; set; } = SleepWhenTiredByDefault;
 
     /// <summary>
     /// The sleeper of <paramref name="id"/>, made fully rested the first time it is asked for.
@@ -68,6 +73,8 @@ public sealed class StaminaBook
             w.Write(sleeper.LastRested);
             w.Write(sleeper.LastBedded);
             w.Write(sleeper.OnWatch);
+            w.Write(sleeper.AutoBed is not null);
+            if (sleeper.AutoBed is { } bed) w.Write(bed);
         }
 
         w.Write(SleepWhenTired);
@@ -92,7 +99,7 @@ public sealed class StaminaBook
     public void Read(Stream stream)
     {
         _sleepers.Clear();
-        SleepWhenTired = false;
+        SleepWhenTired = SleepWhenTiredByDefault;
         using var r = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
         int version = r.ReadInt32();
         if (version is < 1 or > SaveVersion) return;
@@ -106,6 +113,7 @@ public sealed class StaminaBook
             if (version >= 4) sleeper.LastRested = r.ReadDouble();
             if (version >= 5) sleeper.LastBedded = r.ReadDouble();
             if (version >= 6) sleeper.OnWatch = r.ReadBoolean();
+            if (version >= 7 && r.ReadBoolean()) sleeper.AutoBed = r.ReadString();
             _sleepers[id] = sleeper;
         }
 
@@ -147,6 +155,7 @@ public sealed class StaminaBook
             hasher.Add(sleeper.LastRested);
             hasher.Add(sleeper.LastBedded);
             hasher.Add(sleeper.OnWatch);
+            hasher.Add(sleeper.AutoBed is { } bed ? Rng.StableHash(bed) : 0UL);
         }
     }
 }

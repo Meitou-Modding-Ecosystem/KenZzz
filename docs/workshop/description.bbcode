@@ -1,0 +1,37 @@
+[h1]KenZzz[/h1]
+Your squad needs sleep. Every character now has a [b]Stamina[/b] bar beside health: 100 is rested, 0 is collapse. It drains while they are awake and fills back up in a bed.
+
+A character up at sunrise and in bed by 10 pm gets through the whole day without a penalty. Push past that, march all night or fight until dawn, and the wasteland starts to catch up with them.
+
+[b]Requires MeitouClient.[/b] Pure code, no records, so it works with any other mod.
+
+[h2]Stamina[/h2]
+[list]
+[*]Idling drains slowest, then walking, working a machine, running and fighting. Carrying too much drains faster.
+[*]A real bed restores stamina in about 6 hours, a bedroll in about 8. Captives in a cage or on a pole recover slowly too.
+[*]Hover the bar for how they feel: Rested, Awake, Drowsy, Weary or Spent. The character panel shows how long they have been awake.
+[/list]
+
+[h2]Tired, Exhausted and Well rested[/h2]
+[list]
+[*][b]Tired[/b] (Drowsy, Weary, Spent) takes 10% per level off skills and movement speed, up to 30%. Strength and Toughness are spared.
+[*]At 0 stamina a character collapses into a short sleep and wakes with just enough to stumble on for a few hours.
+[*]Collapse twice in three days and they are [b]Exhausted[/b] for a day: stamina drains a quarter faster.
+[*]A full night in a real bed makes them [b]Well rested[/b]: +5% to skills and attributes until stamina falls below 80.
+[/list]
+
+[h2]Sleeping in shifts[/h2]
+[img]https://raw.githubusercontent.com/Meitou-Modding-Ecosystem/KenZzz/beta/docs/workshop/shift-camp.png[/img]
+Short on bedrolls? Take turns. After midnight, anyone who slept in the last 6 hours and still has 80 stamina or more keeps watch: they tire at half speed and never drop below 80 until sunrise. The whole squad can share a few bedrolls and still wake up rested.
+
+[h2]Auto-Sleep[/h2]
+With [b]Auto-Sleep[/b] on (the default, a tick box in the squad AI tab), your people walk to the nearest free bed when they get Weary, then get up once they are rested and healed. Anyone you put to bed yourself sleeps until you get them up. Turn it off and nobody goes to bed or gets up on their own. With [b]Pay for beds[/b] on, they will rent a bed at an inn.
+
+[h2]Bathhouse[/h2]
+With the Bathhouse mod, a soak gives back some stamina and a massage gives back most of it. Either one holds off Tired for 6 hours.
+
+[h2]Settings[/h2]
+Hours awake, Hours in a bed, Hours in a camp bed, Hours as a captive, Sleep in shifts, Stamina from a bath, Stamina from a massage, Relief after a bath or massage, Pay for beds and Animals tire. Robots never tire. Only your own faction tires by default.
+
+[h2]Source[/h2]
+GPL-3.0. Source and issues: [url=https://github.com/Meitou-Modding-Ecosystem/KenZzz]github.com/Meitou-Modding-Ecosystem/KenZzz[/url]

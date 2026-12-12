@@ -60,23 +60,29 @@ has more time left than at the last update by over 30 ticks, it was given again.
 **Stamina from a massage** (80), and either holds off Tired for **Relief after a bath or massage** (6 game hours), however low stamina gets.
 Without Bathhouse nothing happens.
 
-## Sleep when tired
+## Auto-Sleep
 
-A tick button on the squad overview's AI tab (`AddSquadAiOptions`), off by default, for the player's whole faction as the game's own options
-are; saved with the game. Every update, a player character at 20 stamina or less (Weary) that is awake, on its feet, not fighting, carrying or
-carried, not in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
+A tick button on the squad overview's AI tab (`AddSquadAiOptions`), on by default, for the player's whole faction as the game's own options
+are; saved with the game. With it on, people go to bed and get up on their own; with it off, they do neither.
+
+Going to bed: every update, a player character at 20 stamina or less (Weary) that is awake, on its feet, not fighting, carrying or carried, not
+in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
 (`FixtureRegistry.FindBed`), through the player's own Sleep order (`World.GiveOrder` with `TaskType.UseBed`). So walking, rent, power and lying
 in are the game's. A member working a job is sent too; its job list is not touched, so it picks up again once up. Two members are never sent to
 the same bed in one update, and one that did not get there is sent again after a game hour.
 
-**Pay for beds** (off by default) lets that search, and only that search, take a bed the player rents (an inn bed) when the rent is paid or the
-player has the money: the mod's bed filter (`IBedFilter`) admits it. The Sleep order pays the rent as it does for the player.
+Getting up: a member Auto-Sleep sent to bed gets up at 100 stamina, by the player's move order to the spot it lies on; one still healing stays
+until the game's own rule counts it healed (rested level above 0.9, a part within 0.5 of its maximum counting as full). Auto-Sleep remembers the
+bed while the member walks there (its front order is that Sleep order) or lies in a bed, and forgets it once neither holds, so a member the
+player orders to bed, or whose trip to bed the player replaced with another order, sleeps until the player gets it up.
 
-## Getting up
+**Pay for beds** (off by default) lets Auto-Sleep's search, and only that search, take a bed the player rents (an inn bed) when the rent is paid
+or the player has the money: the mod's bed filter (`IBedFilter`) admits it. The Sleep order pays the rent as it does for the player.
 
-A player character lying in a bed at 100 stamina gets up, whoever put it there, the player's own Sleep order included: it gets the player's move
-order to the spot it lies on. One still healing stays: it gets up only once the game's own rule counts it healed (rested level above 0.9, a
-part within 0.5 of its maximum counting as full).
+## Heal cheats
+
+The game's debug heals restore stamina too: while **Auto heal** is on (`PlayerState.AutoHeal`: the F10 menu's tick, or the console's gigachad
+mode), every player character that tires stays at 100; a one-off heal (`DebugHeal`) fills the stamina of each character it heals.
 
 ## Barks
 
@@ -120,8 +126,16 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 
 ## Saves
 
-Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash.
-Layout 6: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's
-end, the Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll and whether it
-is on watch; then the Sleep when tired option. Older layouts (1: id and stamina; 2: no last rest or option; 3: no last rest; 4: no last bed; 5:
-no watch) still load. A layout newer than the build knows loads as empty, so everyone starts rested. A dead character is dropped.
+Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash. Layout
+7: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's end, the
+Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll whether it is on watch
+and the bed Auto-Sleep sent it to (a flag, then the id); then the Auto-Sleep option (on in a game that saved none). Older layouts (1: id and
+stamina; 2: no last rest or option; 3: no last rest; 4: no last bed; 5: no watch; 6: no Auto-Sleep bed) still load. A layout newer than the build
+knows loads as empty, so everyone starts rested. A dead character is dropped.
+
+## Workshop page
+
+The Steam Workshop description is `docs/workshop/description.bbcode` (Steam's BBCode), set on the item when it is created
+([publishing](steam-workshop.md)). steamcmd keeps its line breaks and ends a value at a double quote, so it has none. Its pictures are files in
+`docs/workshop/` linked from `beta` on raw.githubusercontent.com: replacing a file there changes the page with no upload. The item's preview
+is `docs/workshop/preview.png` (512 x 512, under Steam's 1 MB).

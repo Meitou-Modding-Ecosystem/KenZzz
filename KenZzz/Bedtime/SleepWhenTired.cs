@@ -3,20 +3,20 @@ using Meitou.Simulation;
 namespace KenZzz.Bedtime;
 
 /// <summary>
-/// Turns the squad AI tab's Sleep when tired option on or off for the player's faction.
+/// Turns the squad AI tab's Auto-Sleep option on or off for the player's faction.
 /// </summary>
 public sealed record SleepWhenTiredCommand(bool On) : SimCommand;
 
 /// <summary>
-/// The Sleep when tired option as the AI tab reads it: the system publishes its saved value here after every change and load, and the tab only
+/// The Auto-Sleep option as the AI tab reads it: the system publishes its saved value here after every change and load, and the tab only
 /// reads it (it runs on the interface's thread while a tick may be in flight).
 /// </summary>
 public sealed class SleepWhenTiredView
 {
     /// <summary>
-    /// The published value.
+    /// The published value; before the first, the option's default.
     /// </summary>
-    volatile bool _on;
+    volatile bool _on = Stamina.StaminaBook.SleepWhenTiredByDefault;
 
     /// <summary>
     /// Whether the option is on, as last published.
