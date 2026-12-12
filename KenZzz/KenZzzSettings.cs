@@ -87,4 +87,15 @@ public sealed class KenZzzSettings
     /// Whether characters outside the player's faction tire. Not on the Settings screen yet: off for everyone until it is shown.
     /// </summary>
     public bool Npcs { get; set; }
+
+    /// <summary>
+    /// The mod version whose What's new window the player closed ("" for none; GutenStructure docs/whats-new.md). Never shown in the menu.
+    /// </summary>
+    [Setting("What's new seen at", VisibleWhen = nameof(HideSeenVersion))]
+    public string SeenVersion { get; set; } = "";
+
+    /// <summary>
+    /// Always false: hides <see cref="SeenVersion"/> from the settings page.
+    /// </summary>
+    public bool HideSeenVersion => false;
 }
