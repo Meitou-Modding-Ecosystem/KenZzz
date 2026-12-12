@@ -51,15 +51,24 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
     public void StartUpdate() => _taken.Clear();
 
     /// <summary>
-    /// Whether the member with <paramref name="sleeper"/> should be sent to bed now: the option on, a player character at Weary or worse, awake, on
-    /// its feet and free, with no order of the player's queued, not in a bed or cage, and not sent within <see cref="RetryHours"/>.
+    /// Whether the member with <paramref name="sleeper"/> should be sent to bed now: the option on, a player character <see cref="Sleepy"/>, awake,
+    /// on its feet and free, with no order of the player's queued, not in a bed or cage, and not sent within <see cref="RetryHours"/>.
     /// </summary>
-    public static bool Due(World world, CharacterCold cold, Sleeper sleeper, bool option)
+    public static bool Due(World world, CharacterCold cold, Sleeper sleeper, bool option, float atNight = 0)
     {
-        if (!option || !cold.IsPlayer || sleeper.Stamina > SendAt || cold.OrderQueue.Count > 0) return false;
+        if (!option || !cold.IsPlayer || !Sleepy(world, sleeper, atNight) || cold.OrderQueue.Count > 0) return false;
         if (cold.InCombat || cold.InSomething != HeldState.None || !cold.Carrying.IsNone || !cold.CarriedBy.IsNone) return false;
         if (cold.Medical is not { Incapacitated: false }) return false;
         return world.GameHours - sleeper.SentAt >= RetryHours;
+    }
+
+    /// <summary>
+    /// Whether the sleeper's stamina calls for bed: at Weary or worse, or after dark below <paramref name="atNight"/> (Sleep at Night; 0 never).
+    /// </summary>
+    public static bool Sleepy(World world, Sleeper sleeper, float atNight)
+    {
+        if (sleeper.Stamina <= SendAt) return true;
+        return !world.Daytime && sleeper.Stamina < atNight;
     }
 
     /// <summary>

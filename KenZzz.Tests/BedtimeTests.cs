@@ -31,6 +31,29 @@ public sealed class BedtimeTests
     }
 
     [Fact]
+    public void Sleep_at_night_sends_a_member_below_it_to_bed_only_after_dark()
+    {
+        var world = NewWorld().World;
+        var sleeper = new Sleeper { Stamina = 30 };
+
+        world.Daytime = false;
+        Assert.True(Beds.Due(world, Cold(), sleeper, option: true, atNight: 40));
+        Assert.False(Beds.Due(world, Cold(), sleeper, option: true, atNight: 30));
+        Assert.False(Beds.Due(world, Cold(), sleeper, option: true));
+        Assert.False(Beds.Due(world, Cold(), sleeper, option: false, atNight: 40));
+
+        world.Daytime = true;
+        Assert.False(Beds.Due(world, Cold(), sleeper, option: true, atNight: 40));
+        Assert.True(Beds.Due(world, Cold(), new Sleeper { Stamina = 20 }, option: true, atNight: 40));
+    }
+
+    [Fact]
+    public void Sleep_at_night_is_off_by_default()
+    {
+        Assert.Equal(0, new KenZzzSettings().SleepAtNight);
+    }
+
+    [Fact]
     public void A_busy_or_held_member_is_left_alone()
     {
         var world = NewWorld().World;
