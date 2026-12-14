@@ -48,6 +48,51 @@ public sealed class BedtimeTests
     }
 
     [Fact]
+    public void Sleep_by_day_sends_a_member_at_or_below_it_to_bed_in_daytime()
+    {
+        var world = NewWorld().World;
+        world.Daytime = true;
+
+        Assert.True(Beds.Due(world, Cold(), new Sleeper { Stamina = 40 }, option: true, byDay: 40));
+        Assert.False(Beds.Due(world, Cold(), new Sleeper { Stamina = 41 }, option: true, byDay: 40));
+        Assert.False(Beds.Due(world, Cold(), new Sleeper { Stamina = 20 }, option: true, byDay: 10));
+        Assert.False(Beds.Due(world, Cold(), new Sleeper { Stamina = 40 }, option: false, byDay: 40));
+    }
+
+    [Fact]
+    public void At_sleep_by_day_zero_people_stay_up_until_dark()
+    {
+        var world = NewWorld().World;
+        var sleeper = new Sleeper { Stamina = 5 };
+
+        world.Daytime = true;
+        Assert.False(Beds.Due(world, Cold(), sleeper, option: true, byDay: 0));
+        Assert.False(Beds.Due(world, Cold(), new Sleeper { Stamina = 0 }, option: true, byDay: 0));
+
+        world.Daytime = false;
+        Assert.True(Beds.Due(world, Cold(), sleeper, option: true, byDay: 0));
+    }
+
+    [Fact]
+    public void After_dark_the_line_is_never_below_weary_or_sleep_by_day()
+    {
+        var world = NewWorld().World;
+        world.Daytime = false;
+
+        Assert.True(Beds.Due(world, Cold(), new Sleeper { Stamina = 20 }, option: true, byDay: 10));
+        Assert.True(Beds.Due(world, Cold(), new Sleeper { Stamina = 50 }, option: true, byDay: 50));
+        Assert.False(Beds.Due(world, Cold(), new Sleeper { Stamina = 51 }, option: true, atNight: 51, byDay: 50));
+        Assert.True(Beds.Due(world, Cold(), new Sleeper { Stamina = 51 }, option: true, atNight: 60, byDay: 50));
+    }
+
+    [Fact]
+    public void Sleep_by_day_defaults_to_weary()
+    {
+        Assert.Equal(Beds.SendAt, new KenZzzSettings().SleepByDay);
+        Assert.Equal(20, Beds.SendAt);
+    }
+
+    [Fact]
     public void Sleep_at_night_is_off_by_default()
     {
         Assert.Equal(0, new KenZzzSettings().SleepAtNight);
