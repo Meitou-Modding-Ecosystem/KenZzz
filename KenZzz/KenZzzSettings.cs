@@ -65,6 +65,14 @@ public sealed class KenZzzSettings
     public float ReliefHours { get; set; } = 6;
 
     /// <summary>
+    /// The stamina at or below which Auto-Sleep sends people to bed in daytime; 0 keeps them up until dark (docs/kenzzz.md "Auto-Sleep").
+    /// </summary>
+    [Setting("Sleep by Day",
+        Hint = "With Auto-Sleep on, anyone at or below this much stamina in daytime looks for a bed. At 0 they stay up until dark.", Min = 0,
+        Max = 100, Step = 5)]
+    public float SleepByDay { get; set; } = Bedtime.Beds.SendAt;
+
+    /// <summary>
     /// The stamina below which Auto-Sleep also sends people to bed after dark; 0 adds nothing (docs/kenzzz.md "Auto-Sleep").
     /// </summary>
     [Setting("Sleep at Night", Hint = "With Auto-Sleep on, anyone below this much stamina after dark looks for a bed. At 0 it does nothing.", Min = 0,

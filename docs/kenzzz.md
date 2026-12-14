@@ -65,14 +65,15 @@ Without Bathhouse nothing happens.
 A tick button on the squad overview's AI tab (`AddSquadAiOptions`), on by default, for the player's whole faction as the game's own options
 are; saved with the game. With it on, people go to bed and get up on their own; with it off, they do neither.
 
-Going to bed: every update, a player character at 20 stamina or less (Weary) that is awake, on its feet, not fighting, carrying or carried, not
+Going to bed: every update, a player character at or below the line (below) that is awake, on its feet, not fighting, carrying or carried, not
 in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
 (`FixtureRegistry.FindBed`), through the player's own Sleep order (`World.GiveOrder` with `TaskType.UseBed`). So walking, rent, power and lying
 in are the game's. A member working a job is sent too; its job list is not touched, so it picks up again once up. Two members are never sent to
 the same bed in one update, and one that did not get there is sent again after a game hour.
 
-**Sleep at Night** (0 to 100, default 0) raises that line after dark (the game's own night, `World.Daytime` false): a member below it is sent
-to bed the same way. At 0 it adds nothing, and with Auto-Sleep off it does nothing.
+The line: in daytime (`World.Daytime`) **Sleep by Day** (0 to 100, default 20, Weary); at 0 nobody is sent to bed in daytime, so people stay up
+until dark (collapse still applies). After dark, the higher of 20 (Weary) and Sleep by Day; **Sleep at Night** (0 to 100, default 0) raises it
+further: a member below it is sent to bed the same way, and at 0 it adds nothing. With Auto-Sleep off neither does anything.
 
 Getting up: a member Auto-Sleep sent to bed gets up at 100 stamina, by the player's move order to the spot it lies on; one still healing stays
 until the game's own rule counts it healed (rested level above 0.9, a part within 0.5 of its maximum counting as full). Auto-Sleep remembers the
@@ -124,6 +125,7 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 | Stamina from a massage | 80 | 0 to 100 |
 | Relief after a bath or massage | 6 | 0 to 24 |
 | Sleep in shifts | on | |
+| Sleep by Day | 20 | 0 to 100 |
 | Sleep at Night | 0 | 0 to 100 |
 | Pay for beds | off | |
 | Animals tire | off | |
