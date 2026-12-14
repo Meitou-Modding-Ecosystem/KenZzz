@@ -16,7 +16,7 @@ namespace KenZzz.Bedtime;
 public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
 {
     /// <summary>
-    /// The stamina at or below which Auto-Sleep sends a member to bed: Weary.
+    /// The stamina at or below which Auto-Sleep sends a member to bed after dark, and in daytime by default (Sleep by Day): Weary.
     /// </summary>
     public const float SendAt = 20;
 
@@ -54,21 +54,22 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
     /// Whether the member with <paramref name="sleeper"/> should be sent to bed now: the option on, a player character <see cref="Sleepy"/>, awake,
     /// on its feet and free, with no order of the player's queued, not in a bed or cage, and not sent within <see cref="RetryHours"/>.
     /// </summary>
-    public static bool Due(World world, CharacterCold cold, Sleeper sleeper, bool option, float atNight = 0)
+    public static bool Due(World world, CharacterCold cold, Sleeper sleeper, bool option, float atNight = 0, float byDay = SendAt)
     {
-        if (!option || !cold.IsPlayer || !Sleepy(world, sleeper, atNight) || cold.OrderQueue.Count > 0) return false;
+        if (!option || !cold.IsPlayer || !Sleepy(world, sleeper, atNight, byDay) || cold.OrderQueue.Count > 0) return false;
         if (cold.InCombat || cold.InSomething != HeldState.None || !cold.Carrying.IsNone || !cold.CarriedBy.IsNone) return false;
         if (cold.Medical is not { Incapacitated: false }) return false;
         return world.GameHours - sleeper.SentAt >= RetryHours;
     }
 
     /// <summary>
-    /// Whether the sleeper's stamina calls for bed: at Weary or worse, or after dark below <paramref name="atNight"/> (Sleep at Night; 0 never).
+    /// Whether the sleeper's stamina calls for bed: in daytime at or below <paramref name="byDay"/> (Sleep by Day; 0 never, so people stay up
+    /// until dark); after dark at or below the higher of Weary and <paramref name="byDay"/>, or below <paramref name="atNight"/> (Sleep at Night).
     /// </summary>
-    public static bool Sleepy(World world, Sleeper sleeper, float atNight)
+    public static bool Sleepy(World world, Sleeper sleeper, float atNight, float byDay = SendAt)
     {
-        if (sleeper.Stamina <= SendAt) return true;
-        return !world.Daytime && sleeper.Stamina < atNight;
+        if (world.Daytime) return byDay > 0 && sleeper.Stamina <= byDay;
+        return sleeper.Stamina <= Math.Max(SendAt, byDay) || sleeper.Stamina < atNight;
     }
 
     /// <summary>
