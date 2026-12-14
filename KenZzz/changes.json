@@ -2,7 +2,8 @@
   {
     "version": "0.12.0",
     "lines": [
-      "New setting Sleep by Day: how low stamina gets before Auto-Sleep sends someone to bed in daytime. At 0 they stay up until dark."
+      "New setting Sleep by Day: how low stamina gets before Auto-Sleep sends someone to bed in daytime. At 0 they stay up until dark.",
+      "Works with Meitou 0.27.0 and newer again."
     ]
   },
   {
