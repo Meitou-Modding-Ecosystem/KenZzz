@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using GutenStructure.Localisation;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation.Bodies;
 
@@ -25,9 +26,9 @@ public static class SleepEffects
     /// Tired, derived from stamina: 1 stack Drowsy (21 to 40), 2 Weary (6 to 20), 3 Spent (5 or less). Each stack takes
     /// <see cref="TiredShare"/> off every skill and attribute but Strength and Toughness, and off walking, running and swimming speed.
     /// </summary>
-    public static readonly StatusEffect Tired = Tagged(new StatusEffect("kenzzz.tired", "Tired")
+    public static readonly StatusEffect Tired = Tagged(new StatusEffect("kenzzz.tired", ModText.Get("Tired"))
     {
-        Description = "Short on sleep. Slower and clumsier with every stack: drowsy, then weary, then spent and close to collapse.",
+        Description = ModText.Get("Short on sleep. Slower and clumsier with every stack: drowsy, then weary, then spent and close to collapse."),
         Tone = StatusEffectTone.Bad,
         Stacking = StatusEffectStacking.Stack,
         MaxStacks = 3,
@@ -37,9 +38,9 @@ public static class SleepEffects
     /// <summary>
     /// Exhausted, after a second collapse within three days: stamina drains a quarter faster for a day. Not derived: its own timer ends it.
     /// </summary>
-    public static readonly StatusEffect Exhausted = Tagged(new StatusEffect("kenzzz.exhausted", "Exhausted")
+    public static readonly StatusEffect Exhausted = Tagged(new StatusEffect("kenzzz.exhausted", ModText.Get("Exhausted"))
     {
-        Description = "Collapsed again before the body could catch up. Stamina runs out faster for a day.",
+        Description = ModText.Get("Collapsed again before the body could catch up. Stamina runs out faster for a day."),
         Tone = StatusEffectTone.Bad,
         Stacking = StatusEffectStacking.Refresh,
     }, ["fatigue"], priority: 0);
@@ -47,9 +48,9 @@ public static class SleepEffects
     /// <summary>
     /// Well rested, derived: after a full night in a real bed, until stamina drops below 80. Never on together with Exhausted.
     /// </summary>
-    public static readonly StatusEffect Rested = Tagged(new StatusEffect("kenzzz.rested", "Well rested")
+    public static readonly StatusEffect Rested = Tagged(new StatusEffect("kenzzz.rested", ModText.Get("Well rested"))
     {
-        Description = "A proper night in a real bed. A little sharper at everything.",
+        Description = ModText.Get("A proper night in a real bed. A little sharper at everything."),
         Tone = StatusEffectTone.Good,
         Stacking = StatusEffectStacking.Refresh,
         Terms = [.. SkillTerms(RestedShare)],
