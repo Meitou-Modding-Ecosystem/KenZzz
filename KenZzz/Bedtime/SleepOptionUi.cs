@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using Meitou.Game.Ui;
 
 namespace KenZzz.Bedtime;
@@ -11,12 +12,13 @@ public sealed class SleepOptionUi(SleepWhenTiredView view)
     /// <summary>
     /// The button's caption.
     /// </summary>
-    public const string Caption = "Auto-Sleep";
+    public static readonly string Caption = ModText.Mark("Auto-Sleep");
 
     /// <summary>
     /// The button's tooltip.
     /// </summary>
-    public const string Tooltip = "Weary squad members with no orders go to the best free bed, and get up once fully rested.";
+    public static readonly string Tooltip =
+        ModText.Mark("Weary squad members with no orders go to the best free bed, and get up once fully rested.");
 
     /// <summary>
     /// Adds the button to the AI tab.
