@@ -1,4 +1,5 @@
 using System.Globalization;
+using GutenStructure.Localisation;
 using KenZzz.Stamina;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
@@ -54,8 +55,8 @@ public sealed class SleepPanel(SleepPanelView view)
         if (view.Of(context.Id) is not { Asleep: false } reading) yield break;
 
         string hours = Hours(reading.HoursAwake);
-        string tip = $"Game hours since {context.Name} last slept. Stamina {Shown(reading.Stamina)} of 100.";
-        yield return new UiCharacterLine("Awake", hours, Tooltip: tip);
+        string tip = ModText.Format("Game hours since {1} last slept. Stamina {2} of 100.", context.Name, Shown(reading.Stamina));
+        yield return new UiCharacterLine(ModText.Get("Awake"), hours, Tooltip: tip);
     }
 
     /// <summary>
@@ -65,15 +66,15 @@ public sealed class SleepPanel(SleepPanelView view)
     {
         if (view.Of(context.Id) is not { Asleep: true } reading) return null;
 
-        string value = $"Stamina {Shown(reading.Stamina)}";
-        return new UiCharacterStatus("Asleep", value, $"{context.Name} gets up once fully rested.");
+        string value = ModText.Format("Stamina {1}", Shown(reading.Stamina));
+        return new UiCharacterStatus(ModText.Get("Asleep"), value, ModText.Format("{1} gets up once fully rested.", context.Name));
     }
 
     /// <summary>
     /// Hours as the panel shows them: whole hours, "under 1 h" below one.
     /// </summary>
     public static string Hours(double hours) =>
-        hours < 1 ? "under 1 h" : ((int)hours).ToString(CultureInfo.InvariantCulture) + " h";
+        hours < 1 ? ModText.Get("under 1 h") : ModText.Format("{1} h", ((int)hours).ToString(CultureInfo.InvariantCulture));
 
     /// <summary>
     /// Stamina rounded up, as the bar shows it.

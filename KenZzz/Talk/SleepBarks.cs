@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using KenZzz.Effects;
 using KenZzz.Stamina;
 using Meitou.Simulation;
@@ -31,7 +32,7 @@ public static class SleepBarks
         if (lines is null || !cold.IsPlayer || world.GameHours - sleeper.LastBark < QuietHours) return null;
 
         sleeper.LastBark = world.GameHours;
-        return lines[(int)(roll % (ulong)lines.Length)];
+        return ModText.Get(lines[(int)(roll % (ulong)lines.Length)]);
     }
 
     /// <summary>

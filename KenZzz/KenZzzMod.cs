@@ -1,3 +1,4 @@
+using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using KenZzz.Bedtime;
 using KenZzz.Effects;
@@ -28,7 +29,7 @@ public sealed class KenZzzMod : IMod
     /// <summary>
     /// The medical panel bar's label.
     /// </summary>
-    public const string MeterLabel = "Stamina";
+    public static readonly string MeterLabel = ModText.Mark("Stamina");
 
     /// <summary>
     /// Registers the settings, the meter, the effects, the Auto-Sleep button and the panel text, then the system at the end of the tick,
@@ -37,8 +38,9 @@ public sealed class KenZzzMod : IMod
     public void Initialize(ModContext context)
     {
         var settings = new KenZzzSettings();
+        ModText.Register(context);
         WhatsNewWindow.Add(context, context.AddSettings(settings));
-        var meter = context.AddMedicalMeter(MeterLabel);
+        var meter = context.AddMedicalMeter(ModText.Get(MeterLabel));
         foreach (var effect in SleepEffects.All) context.AddStatusEffect(effect);
 
         var view = new SleepWhenTiredView();
