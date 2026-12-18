@@ -1,5 +1,6 @@
 using System.Reflection;
 using KenZzz.Bedtime;
+using KenZzz.Network;
 using KenZzz.Stamina;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
@@ -276,8 +277,8 @@ public sealed class BedtimeTests
     [Fact]
     public void The_option_is_on_in_a_game_that_saved_none()
     {
-        Assert.True(new StaminaSystem(new KenZzzSettings(), meter: null).Book.SleepWhenTired);
-        Assert.True(new SleepWhenTiredView().On);
+        Assert.True(new StaminaSystem(new KenZzzSettings(), meter: null).Book.SleepsWhenTired(Host));
+        Assert.True(KenZzzView.Empty.SleepsWhenTired(Host));
 
         var book = new StaminaBook();
         using var layout2 = new MemoryStream();
@@ -287,16 +288,36 @@ public sealed class BedtimeTests
             w.Write(0);
         }
 
-        book.SleepWhenTired = false;
+        book.SetSleepWhenTired(Host, false);
         book.Read(new MemoryStream(layout2.ToArray()));
 
-        Assert.True(book.SleepWhenTired);
+        Assert.True(book.SleepsWhenTired(Host));
     }
 
     [Fact]
-    public void A_saved_off_stays_off()
+    public void A_layout_7_option_holds_for_every_faction()
     {
-        var saved = new StaminaBook { SleepWhenTired = false };
+        using var layout7 = new MemoryStream();
+        using (var w = new BinaryWriter(layout7, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            w.Write(7);
+            w.Write(0);
+            w.Write(false);
+        }
+
+        var book = new StaminaBook();
+        book.Read(new MemoryStream(layout7.ToArray()));
+
+        Assert.False(book.SleepsWhenTired(Host));
+        Assert.False(book.SleepsWhenTired(5));
+    }
+
+    [Fact]
+    public void Each_factions_option_is_saved()
+    {
+        var saved = new StaminaBook();
+        saved.SetSleepWhenTired(Host, false);
+        saved.SetSleepWhenTired(5, true);
         var loaded = new StaminaBook();
         using (var stream = new MemoryStream())
         {
@@ -304,33 +325,69 @@ public sealed class BedtimeTests
             loaded.Read(new MemoryStream(stream.ToArray()));
         }
 
-        Assert.False(loaded.SleepWhenTired);
+        Assert.False(loaded.SleepsWhenTired(Host));
+        Assert.True(loaded.SleepsWhenTired(5));
+        Assert.True(loaded.SleepsWhenTired(7));
     }
 
     [Fact]
-    public void The_command_turns_the_option_on_and_publishes_it()
+    public void The_command_sets_the_senders_factions_option_and_publishes_it()
     {
-        var view = new SleepWhenTiredView();
-        var system = new StaminaSystem(new KenZzzSettings(), meter: null, view: view);
-        var world = NewWorld().World;
+        var (world, system) = NewWorld();
 
         system.Inputs(world, [new SleepWhenTiredCommand(false) { Tick = 0 }]);
-        Assert.False(system.Book.SleepWhenTired);
-        Assert.False(view.On);
+        Assert.False(system.Book.SleepsWhenTired(Host));
+        Assert.False(View(world, system).SleepsWhenTired(Host));
 
         system.Inputs(world, [new SleepWhenTiredCommand(true) { Tick = 1 }]);
 
-        Assert.True(system.Book.SleepWhenTired);
-        Assert.True(view.On);
+        Assert.True(system.Book.SleepsWhenTired(Host));
+        Assert.True(View(world, system).SleepsWhenTired(Host));
+    }
+
+    [Fact]
+    public void A_clans_press_leaves_the_hosts_option_alone()
+    {
+        var (world, system) = NewWorld();
+        int seat = AddClan(world, 5);
+
+        system.Inputs(world, [new SleepWhenTiredCommand(false) { Tick = 0, Seat = seat }]);
+
+        Assert.False(system.Book.SleepsWhenTired(5));
+        Assert.True(system.Book.SleepsWhenTired(Host));
+    }
+
+    [Fact]
+    public void A_press_from_a_seat_not_at_the_world_changes_nothing()
+    {
+        var (world, system) = NewWorld();
+
+        system.Inputs(world, [new SleepWhenTiredCommand(false) { Tick = 0, Seat = 9 }]);
+
+        Assert.True(system.Book.SleepsWhenTired(Host));
+        Assert.Empty(system.Book.Options);
+    }
+
+    [Fact]
+    public void A_clan_with_auto_sleep_off_is_not_sent_to_bed_while_the_hosts_people_are()
+    {
+        var (world, system) = NewWorld();
+        int seat = AddClan(world, 5);
+        system.Inputs(world, [new SleepWhenTiredCommand(false) { Tick = 0, Seat = seat }]);
+        var clansman = Cold();
+        clansman.Faction = 5;
+        var sleeper = new Sleeper { Stamina = 10 };
+
+        Assert.False(Beds.Due(world, clansman, sleeper, system.Book.SleepsWhenTired(clansman.Faction)));
+        Assert.True(Beds.Due(world, Cold(), sleeper, system.Book.SleepsWhenTired(Host)));
     }
 
     [Fact]
     public void The_option_is_saved_and_published_after_a_load()
     {
         var saved = new StaminaSystem(new KenZzzSettings(), meter: null);
-        saved.Book.SleepWhenTired = true;
-        var view = new SleepWhenTiredView();
-        var loaded = new StaminaSystem(new KenZzzSettings(), meter: null, view: view);
+        saved.Book.SetSleepWhenTired(Host, false);
+        var (world, loaded) = NewWorld();
 
         using (var stream = new MemoryStream())
         {
@@ -338,26 +395,39 @@ public sealed class BedtimeTests
             loaded.Read(new MemoryStream(stream.ToArray()));
         }
 
-        Assert.True(loaded.Book.SleepWhenTired);
-        Assert.True(view.On);
+        Assert.False(loaded.Book.SleepsWhenTired(Host));
+        Assert.False(View(world, loaded).SleepsWhenTired(Host));
         Assert.Equal(HashOf(saved), HashOf(loaded));
     }
 
     [Fact]
-    public void The_button_shows_the_published_value_and_asks_for_the_other()
+    public void The_button_shows_the_viewers_factions_option_and_asks_for_the_other()
     {
-        var view = new SleepWhenTiredView();
-        view.Publish(true);
+        var view = new KenZzzView { Options = new Dictionary<int, bool> { [5] = false } };
         var queued = new List<SimCommand>();
-        var context = new UiSquadAiContext(new WorldSnapshot(0, []), () => 12, queued.Add);
+        var snapshot = new WorldSnapshot(0, []) { Extras = [view], Viewer = new SeatView { SeatId = 1, Faction = 5 } };
+        var context = new UiSquadAiContext(snapshot, () => 12, queued.Add);
 
-        var option = Assert.Single(new SleepOptionUi(view).Options(context));
+        var option = Assert.Single(new SleepOptionUi().Options(context));
         option.Press();
 
-        Assert.Equal((SleepOptionUi.Caption, true), (option.Caption, option.Ticked));
+        Assert.Equal((SleepOptionUi.Caption, false), (option.Caption, option.Ticked));
         var command = Assert.IsType<SleepWhenTiredCommand>(Assert.Single(queued));
-        Assert.Equal((false, 12L), (command.On, command.Tick));
+        Assert.Equal((true, 12L), (command.On, command.Tick));
     }
+
+    [Fact]
+    public void Without_a_view_the_button_shows_the_default()
+    {
+        var context = new UiSquadAiContext(new WorldSnapshot(0, []), () => 0, _ => { });
+
+        Assert.True(Assert.Single(new SleepOptionUi().Options(context)).Ticked);
+    }
+
+    /// <summary>
+    /// The view the system publishes now.
+    /// </summary>
+    static KenZzzView View(World world, StaminaSystem system) => Assert.IsType<KenZzzView>(system.Publish(world));
 
     #endregion
 }
