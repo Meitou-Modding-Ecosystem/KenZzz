@@ -1,3 +1,5 @@
+using GutenStructure.Localisation;
+
 namespace KenZzz.Talk;
 
 /// <summary>
@@ -11,12 +13,12 @@ public static class SleepLines
     /// </summary>
     public static readonly string[] Drowsy =
     [
-        "My eyes won't stay open.",
-        "Is there a bed anywhere in this wasteland?",
-        "Even the beak things sleep at night.",
-        "Not another night on the road.",
-        "Just a short rest. Nobody will notice.",
-        "I could sleep standing up.",
+        ModText.Mark("My eyes won't stay open."),
+        ModText.Mark("Is there a bed anywhere in this wasteland?"),
+        ModText.Mark("Even the beak things sleep at night."),
+        ModText.Mark("Not another night on the road."),
+        ModText.Mark("Just a short rest. Nobody will notice."),
+        ModText.Mark("I could sleep standing up."),
     ];
 
     /// <summary>
@@ -24,10 +26,10 @@ public static class SleepLines
     /// </summary>
     public static readonly string[] Spent =
     [
-        "The ground is starting to look comfortable.",
-        "Somebody keep watch. My legs are done.",
-        "One more step and I'm done for.",
-        "Wake me if the bandits come.",
+        ModText.Mark("The ground is starting to look comfortable."),
+        ModText.Mark("Somebody keep watch. My legs are done."),
+        ModText.Mark("One more step and I'm done for."),
+        ModText.Mark("Wake me if the bandits come."),
     ];
 
     /// <summary>
@@ -35,9 +37,9 @@ public static class SleepLines
     /// </summary>
     public static readonly string[] Waking =
     [
-        "How long was I out?",
-        "Did anybody steal my boots?",
-        "Whose idea was it to keep walking?",
+        ModText.Mark("How long was I out?"),
+        ModText.Mark("Did anybody steal my boots?"),
+        ModText.Mark("Whose idea was it to keep walking?"),
     ];
 
     /// <summary>

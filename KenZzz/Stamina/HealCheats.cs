@@ -9,9 +9,10 @@ namespace KenZzz.Stamina;
 public static class HealCheats
 {
     /// <summary>
-    /// Whether "Auto heal" (F10, or the console's gigachad mode) holds the character at full stamina: on, and one of the player's.
+    /// Whether "Auto heal" (F10, or the console's gigachad mode) holds the character at full stamina: one of a player's, with its own faction's
+    /// switch on.
     /// </summary>
-    public static bool AutoHeals(World world, CharacterCold cold) => world.Player.AutoHeal && cold.IsPlayer;
+    public static bool AutoHeals(World world, CharacterCold cold) => cold.IsPlayer && Network.Played.AutoHeal(world, cold.Faction);
 
     /// <summary>
     /// Fills the stamina of every tracked character <paramref name="heal"/> heals.

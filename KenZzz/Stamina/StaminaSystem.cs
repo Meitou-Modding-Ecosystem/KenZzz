@@ -1,5 +1,6 @@
 using KenZzz.Bedtime;
 using KenZzz.Effects;
+using KenZzz.Network;
 using KenZzz.Talk;
 using Meitou.Data.Gameplay;
 using Meitou.Modding;
@@ -13,14 +14,13 @@ namespace KenZzz.Stamina;
 /// <summary>
 /// Keeps every tracked character's stamina (docs/kenzzz.md "Stamina"): every <see cref="UpdateTicks"/> ticks, after every other system, each
 /// character in the world that tires takes any rest from the Bathhouse, spends or regains stamina for what it is doing, collapses at 0, and gets
-/// its effects and Stamina bar; with Auto-Sleep a weary member is sent to bed and gets up rested. Saved and hashed by lasting id;
-/// <paramref name="purpose"/> keys its collapse rolls, <paramref name="relations"/> are the bed search's, <paramref name="view"/> shows the AI tab
-/// the option, <paramref name="panel"/> the character panel the readings.
+/// its effects and Stamina bar; with its faction's Auto-Sleep a weary member is sent to bed and gets up rested. Saved and hashed by lasting id;
+/// <paramref name="purpose"/> keys its collapse rolls, <paramref name="relations"/> are the bed search's. It publishes <see cref="KenZzzView"/>
+/// with each snapshot for the AI tab and the character panel (docs/kenzzz.md "Multiplayer").
 /// </summary>
 public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngPurpose purpose = default,
-    Func<World, string, string?>? bedClip = null, FactionRelations? relations = null, SleepWhenTiredView? view = null,
-    SleepPanelView? panel = null)
-    : ITickSystem, IStateHashed, IModSaveData, IBedFilter
+    Func<World, string, string?>? bedClip = null, FactionRelations? relations = null)
+    : ISnapshotSource, IStateHashed, IModSaveData, IBedFilter
 {
     /// <summary>
     /// Ticks between updates: half a second of game time at 30 ticks a second.
@@ -48,17 +48,32 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     Dictionary<CharacterId, PanelReading> _readings = [];
 
     /// <summary>
-    /// Applies the Auto-Sleep presses, and fills the stamina of characters the game's debug heal heals.
+    /// The view published last; made again only when the readings or the options changed.
+    /// </summary>
+    KenZzzView _view = KenZzzView.Empty;
+
+    /// <summary>
+    /// Applies the Auto-Sleep presses, each to its sender's faction, and fills the stamina of characters the game's debug heal heals.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         foreach (var command in commands)
         {
             if (command is DebugHeal heal) HealCheats.Restore(world, Book, heal);
-            if (command is not SleepWhenTiredCommand option) continue;
-            Book.SleepWhenTired = option.On;
-            view?.Publish(option.On);
+            if (command is SleepWhenTiredCommand option && Played.SeatFaction(world, option) is >= 0 and var faction)
+                Book.SetSleepWhenTired(faction, option.On);
         }
+    }
+
+    /// <summary>
+    /// The view for the interface: the last one while neither the readings nor the options changed.
+    /// </summary>
+    public object? Publish(World world)
+    {
+        bool same = ReferenceEquals(_view.Readings, _readings) && ReferenceEquals(_view.Options, Book.Options)
+            && _view.SleepWhenTired == Book.SleepWhenTired;
+        if (!same) _view = new KenZzzView { Readings = _readings, Options = Book.Options, SleepWhenTired = Book.SleepWhenTired };
+        return _view;
     }
 
     public bool Allows(World world, in BedAsk ask) => _beds.Allows(world, ask);
@@ -75,7 +90,6 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
         _beds.StartUpdate();
         _readings = [];
         for (int slot = 0; slot < table.Next.Length; slot++) Update(world, slot, hours);
-        panel?.Publish(_readings);
     }
 
     /// <summary>
@@ -141,13 +155,13 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     }
 
     /// <summary>
-    /// With Auto-Sleep on, gets a rested member it put to bed up, or sends one at or below Sleep by Day in daytime (after dark Weary or Sleep by Day,
-    /// or below Sleep at Night) to bed.
+    /// With its faction's Auto-Sleep on, gets a rested member it put to bed up, or sends one at or below Sleep by Day in daytime (after dark
+    /// Weary or Sleep by Day, or below Sleep at Night) to bed.
     /// </summary>
     void GoToBedOrGetUp(World world, int slot, CharacterCold cold, Sleeper sleeper)
     {
         Beds.Track(cold, sleeper);
-        if (Beds.WakesOnItsOwn(cold, sleeper, Book.SleepWhenTired)) Beds.GetUp(world, slot);
+        if (Beds.WakesOnItsOwn(cold, sleeper, Book.SleepsWhenTired(cold.Faction))) Beds.GetUp(world, slot);
         else if (Due(world, cold, sleeper)) _beds.Send(world, slot, sleeper);
     }
 
@@ -155,7 +169,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
     /// Whether Auto-Sleep sends the member to bed now, by the option and the Sleep by Day and Sleep at Night settings.
     /// </summary>
     bool Due(World world, CharacterCold cold, Sleeper sleeper) =>
-        Beds.Due(world, cold, sleeper, Book.SleepWhenTired, settings.SleepAtNight, settings.SleepByDay);
+        Beds.Due(world, cold, sleeper, Book.SleepsWhenTired(cold.Faction), settings.SleepAtNight, settings.SleepByDay);
 
     /// <summary>
     /// Spends or restores <paramref name="hours"/> of the sleeper's activity; Exhausted drains a quarter faster; a watch while sleeping in shifts
@@ -193,11 +207,7 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
 
     public void Write(Stream stream) => Book.Write(stream);
 
-    public void Read(Stream stream)
-    {
-        Book.Read(stream);
-        view?.Publish(Book.SleepWhenTired);
-    }
+    public void Read(Stream stream) => Book.Read(stream);
 
     public void Hash(ref StateHasher hasher) => Book.Hash(ref hasher);
 }

@@ -1,6 +1,8 @@
+using GutenStructure.Localisation;
 using GutenStructure.WhatsNew;
 using KenZzz.Bedtime;
 using KenZzz.Effects;
+using KenZzz.Network;
 using KenZzz.Stamina;
 using KenZzz.Talk;
 using Meitou.Modding;
@@ -28,29 +30,29 @@ public sealed class KenZzzMod : IMod
     /// <summary>
     /// The medical panel bar's label.
     /// </summary>
-    public const string MeterLabel = "Stamina";
+    public static readonly string MeterLabel = ModText.Mark("Stamina");
 
     /// <summary>
-    /// Registers the settings, the meter, the effects, the Auto-Sleep button and the panel text, then the system at the end of the tick,
-    /// after the other systems have moved, fought and put people to bed.
+    /// Registers the settings, the meter, the effects, the Auto-Sleep command and view for joined players, the Auto-Sleep button and the panel
+    /// text, then the system at the end of the tick, after the other systems have moved, fought and put people to bed.
     /// </summary>
     public void Initialize(ModContext context)
     {
         var settings = new KenZzzSettings();
+        ModText.Register(context);
         WhatsNewWindow.Add(context, context.AddSettings(settings));
-        var meter = context.AddMedicalMeter(MeterLabel);
+        var meter = context.AddMedicalMeter(ModText.Get(MeterLabel));
         foreach (var effect in SleepEffects.All) context.AddStatusEffect(effect);
 
-        var view = new SleepWhenTiredView();
-        var panel = new SleepPanelView();
-        context.AddUi(new KenZzzUi(new SleepOptionUi(view), new SleepPanel(panel)));
-        context.AddSystem(SystemName, build => Build(settings, meter, context.RngPurpose, build, view, panel), SystemAnchor.End);
+        Commands.Register(context);
+        context.RegisterSnapshotExtra(KenZzzViewCodec.Name, new KenZzzViewCodec());
+        context.AddUi(new KenZzzUi(new SleepOptionUi(), new SleepPanel()));
+        context.AddSystem(SystemName, build => Build(settings, meter, context.RngPurpose, build), SystemAnchor.End);
     }
 
     /// <summary>
     /// The stamina system of a new world.
     /// </summary>
-    static StaminaSystem Build(KenZzzSettings settings, ModMeter meter, RngPurpose purpose, SystemBuildContext build, SleepWhenTiredView view,
-        SleepPanelView panel) =>
-        new(settings, meter, purpose, relations: build.Data.Relations, view: view, panel: panel);
+    static StaminaSystem Build(KenZzzSettings settings, ModMeter meter, RngPurpose purpose, SystemBuildContext build) =>
+        new(settings, meter, purpose, relations: build.Data.Relations);
 }

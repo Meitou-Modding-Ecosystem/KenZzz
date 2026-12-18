@@ -1,4 +1,5 @@
 using System.Globalization;
+using GutenStructure.Localisation;
 using Meitou.Simulation.Bodies;
 
 namespace KenZzz.Stamina;
@@ -23,11 +24,11 @@ public static class StaminaMeter
     /// </summary>
     public static string Feeling(int stamina) => stamina switch
     {
-        >= 80 => "Rested",
-        > 40 => "Awake",
-        > 20 => "Drowsy",
-        > 5 => "Weary",
-        _ => "Spent",
+        >= 80 => ModText.Mark("Rested"),
+        > 40 => ModText.Mark("Awake"),
+        > 20 => ModText.Mark("Drowsy"),
+        > 5 => ModText.Mark("Weary"),
+        _ => ModText.Mark("Spent"),
     };
 
     /// <summary>
@@ -35,7 +36,7 @@ public static class StaminaMeter
     /// </summary>
     static string Tooltip(Sleeper sleeper, int shown)
     {
-        string state = sleeper.Activity.Rests() ? "Resting." : "Sleep in a bed to recover.";
-        return $"{Feeling(shown)}: stamina {shown} of 100. {state}";
+        string state = sleeper.Activity.Rests() ? ModText.Get("Resting.") : ModText.Get("Sleep in a bed to recover.");
+        return ModText.Format("{1}: stamina {2} of 100. {3}", ModText.Get(Feeling(shown)), shown.ToString(CultureInfo.InvariantCulture), state);
     }
 }
