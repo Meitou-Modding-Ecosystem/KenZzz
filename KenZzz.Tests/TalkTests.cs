@@ -1,4 +1,5 @@
 using System.Numerics;
+using KenZzz.Network;
 using KenZzz.Stamina;
 using KenZzz.Talk;
 using Meitou.Game.Ui;
@@ -95,41 +96,45 @@ public sealed class TalkTests
     [Fact]
     public void The_system_publishes_hours_awake_and_who_is_asleep()
     {
-        var view = new SleepPanelView();
         var world = NewWorld(clip: Activities.RealBedClip).World;
-        var system = new StaminaSystem(new KenZzzSettings(), meter: null, bedClip: (_, _) => Activities.RealBedClip, panel: view);
+        var system = new StaminaSystem(new KenZzzSettings(), meter: null, bedClip: (_, _) => Activities.RealBedClip);
         var walker = Put(world, velocity: new Vector3(10, 0, 0));
         var sleeper = Put(world, held: HeldState.Bed, inWhat: "bed");
 
         world.GameHours = 5;
         system.SlowWorld(world);
+        var view = Assert.IsType<KenZzzView>(system.Publish(world));
 
         Assert.Equal(new PanelReading(StaminaOf(world, system, walker), 5, false), view.Of(walker));
         Assert.Equal(true, view.Of(sleeper)?.Asleep);
         Assert.Equal(0, view.Of(sleeper)?.HoursAwake);
+        Assert.Same(view, system.Publish(world));
     }
 
     [Fact]
     public void An_awake_character_shows_an_awake_line_and_a_sleeper_a_status()
     {
-        var view = new SleepPanelView();
         var awake = new CharacterId(1, 1);
         var asleep = new CharacterId(2, 1);
-        view.Publish(new Dictionary<CharacterId, PanelReading>
+        var view = new KenZzzView
         {
-            [awake] = new(62.3f, 9.7, false),
-            [asleep] = new(40, 0, true),
-        });
-        var panel = new SleepPanel(view);
+            Readings = new Dictionary<CharacterId, PanelReading>
+            {
+                [awake] = new(62.3f, 9.7, false),
+                [asleep] = new(40, 0, true),
+            },
+        };
+        var panel = new SleepPanel();
 
-        var line = Assert.Single(panel.Lines(Context(awake)));
+        var line = Assert.Single(panel.Lines(Context(awake, view)));
         Assert.Equal(("Awake", "9 h"), (line.Label, line.Value));
         Assert.Contains("Stamina 63 of 100", line.Tooltip);
-        Assert.Null(panel.Status(Context(awake)));
+        Assert.Null(panel.Status(Context(awake, view)));
 
-        Assert.Empty(panel.Lines(Context(asleep)));
-        Assert.Equal(("Asleep", "Stamina 40"), (panel.Status(Context(asleep))?.Label, panel.Status(Context(asleep))?.Value));
-        Assert.Empty(panel.Lines(Context(new CharacterId(3, 1))));
+        Assert.Empty(panel.Lines(Context(asleep, view)));
+        Assert.Equal(("Asleep", "Stamina 40"), (panel.Status(Context(asleep, view))?.Label, panel.Status(Context(asleep, view))?.Value));
+        Assert.Empty(panel.Lines(Context(new CharacterId(3, 1), view)));
+        Assert.Empty(panel.Lines(Context(awake, null)));
     }
 
     [Theory]
@@ -160,9 +165,9 @@ public sealed class TalkTests
     /// <summary>
     /// A panel context for <paramref name="id"/>.
     /// </summary>
-    static UiCharacterContext Context(CharacterId id)
+    static UiCharacterContext Context(CharacterId id, KenZzzView? view)
     {
-        var snapshot = new WorldSnapshot(0, []);
+        var snapshot = new WorldSnapshot(0, []) { Extras = view is null ? [] : [view] };
         return new UiCharacterContext(new CharacterSnapshot(id, null, default, 0, []), snapshot, () => 0, _ => { });
     }
 

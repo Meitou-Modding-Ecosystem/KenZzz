@@ -63,7 +63,8 @@ Without Bathhouse nothing happens.
 ## Auto-Sleep
 
 A tick button on the squad overview's AI tab (`AddSquadAiOptions`), on by default, for the player's whole faction as the game's own options
-are; saved with the game. With it on, people go to bed and get up on their own; with it off, they do neither.
+are (in a shared game each player's faction has its own); saved with the game. With it on, people go to bed and get up on their own; with it
+off, they do neither.
 
 Going to bed: every update, a player character at or below the line (below) that is awake, on its feet, not fighting, carrying or carried, not
 in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
@@ -81,12 +82,13 @@ bed while the member walks there (its front order is that Sleep order) or lies i
 player orders to bed, or whose trip to bed the player replaced with another order, sleeps until the player gets it up.
 
 **Pay for beds** (off by default) lets Auto-Sleep's search, and only that search, take a bed the player rents (an inn bed) when the rent is paid
-or the player has the money: the mod's bed filter (`IBedFilter`) admits it. The Sleep order pays the rent as it does for the player.
+or the sleeper's faction has the money (a clan's own, never the host's): the mod's bed filter (`IBedFilter`) admits it. The Sleep order pays
+the rent as it does for the player.
 
 ## Heal cheats
 
-The game's debug heals restore stamina too: while **Auto heal** is on (`PlayerState.AutoHeal`: the F10 menu's tick, or the console's gigachad
-mode), every player character that tires stays at 100; a one-off heal (`DebugHeal`) fills the stamina of each character it heals.
+The game's debug heals restore stamina too: while **Auto heal** is on for its faction (`PlayerFaction.AutoHeal`: the F10 menu's tick, or the
+console's gigachad mode), every player character that tires stays at 100; a one-off heal (`DebugHeal`) fills the stamina of each character it heals.
 
 ## Barks
 
@@ -99,7 +101,17 @@ it wakes from the recovery coma, at most once every 6 game hours. The line is pi
 - An **Awake** line under the stats for each tracked character not in a bed: whole game hours since it last rested (in a bed or cage), its
   stamina in the tooltip (`AddCharacterPanelLines`).
 - An **Asleep** status with its stamina for one lying in a bed, shown only when the game shows it no status of its own (`AddCharacterStatus`).
-- The system publishes the readings after each update; the panel only reads them.
+- The system gathers the readings at each update and publishes them in the snapshot; the panel only reads them (Multiplayer below).
+
+## Multiplayer
+
+In a shared game only the server runs the stamina system; a joined player's game has no world, and every clan is a faction of its own.
+- The system is an `ISnapshotSource`: with each snapshot it publishes `KenZzzView` (the panel readings and each faction's Auto-Sleep option),
+  registered with `RegisterSnapshotExtra` as `kenzzz:view` so it reaches joined players. The AI tab and the character panel read it from the
+  shown snapshot, the tab for the viewer's faction (`WorldSnapshot.Viewer`).
+- The Auto-Sleep press (`SleepWhenTiredCommand`) is registered with `RegisterCommand` as `kenzzz:auto-sleep`; the server takes it from any seat
+  that plays a faction and sets that faction's option.
+- Rent and Auto heal are the sleeper's own faction's. Both APIs and `Viewer` need Meitou 0.28.0 (apiVersion 9).
 
 ## Who tires
 
@@ -133,10 +145,11 @@ Filled by stamina; its number is stamina rounded up. The tooltip names how the c
 ## Saves
 
 Stamina is saved with the game (`IModSaveData`, system `kenzzz-stamina`) by lasting id, in lasting id order, and goes into the state hash. Layout
-7: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's end, the
+8: the version, the count, then for each the lasting id, stamina, its collapses within the window (count, then game hours), the relief's end, the
 Bathhouse effects' time left at the last update, whether it slept well, its last rest, its last time in a bed or bedroll whether it is on watch
-and the bed Auto-Sleep sent it to (a flag, then the id); then the Auto-Sleep option (on in a game that saved none). Older layouts (1: id and
-stamina; 2: no last rest or option; 3: no last rest; 4: no last bed; 5: no watch; 6: no Auto-Sleep bed) still load. A layout newer than the build
+and the bed Auto-Sleep sent it to (a flag, then the id); then the Auto-Sleep option of a faction that set none (on in a game that saved none);
+then the count and each faction's own option (faction index, value). Older layouts (1: id and stamina; 2: no last rest or option; 3: no last
+rest; 4: no last bed; 5: no watch; 6: no Auto-Sleep bed; 7: one option for every faction) still load. A layout newer than the build
 knows loads as empty, so everyone starts rested. A dead character is dropped.
 
 ## Workshop page

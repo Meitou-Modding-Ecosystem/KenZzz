@@ -12,9 +12,9 @@ public sealed class StaminaBook
     /// <summary>
     /// The save layout's version: 1 holds each character's lasting id and stamina; 2 adds its collapses, relief, Bathhouse timers and good sleep;
     /// 3 adds the Auto-Sleep option after the sleepers; 4 adds each sleeper's last rest; 5 its last time
-    /// in a bed or bedroll; 6 whether it is keeping watch; 7 the bed Auto-Sleep sent it to.
+    /// in a bed or bedroll; 6 whether it is keeping watch; 7 the bed Auto-Sleep sent it to; 8 the option per faction after the default.
     /// </summary>
-    public const int SaveVersion = 7;
+    public const int SaveVersion = 8;
 
     /// <summary>
     /// The sleepers by lasting id.
@@ -32,9 +32,33 @@ public sealed class StaminaBook
     public const bool SleepWhenTiredByDefault = true;
 
     /// <summary>
-    /// The squad AI tab's Auto-Sleep option for the player's faction.
+    /// The Auto-Sleep option of a played faction that has not set its own: on, or the one option an older save kept.
     /// </summary>
     public bool SleepWhenTired { get; set; } = SleepWhenTiredByDefault;
+
+    /// <summary>
+    /// The squad AI tab's Auto-Sleep option of each played faction that set it, by faction index, in index order.
+    /// </summary>
+    readonly SortedDictionary<int, bool> _options = [];
+
+    /// <summary>
+    /// The options set per faction; replaced whole on every change, so a reader can keep it.
+    /// </summary>
+    public IReadOnlyDictionary<int, bool> Options { get; private set; } = new Dictionary<int, bool>();
+
+    /// <summary>
+    /// Whether Auto-Sleep is on for <paramref name="faction"/>.
+    /// </summary>
+    public bool SleepsWhenTired(int faction) => _options.TryGetValue(faction, out bool on) ? on : SleepWhenTired;
+
+    /// <summary>
+    /// Sets the Auto-Sleep option of <paramref name="faction"/>.
+    /// </summary>
+    public void SetSleepWhenTired(int faction, bool on)
+    {
+        _options[faction] = on;
+        Options = new Dictionary<int, bool>(_options);
+    }
 
     /// <summary>
     /// The sleeper of <paramref name="id"/>, made fully rested the first time it is asked for.
@@ -78,6 +102,12 @@ public sealed class StaminaBook
         }
 
         w.Write(SleepWhenTired);
+        w.Write(_options.Count);
+        foreach (var (faction, on) in _options)
+        {
+            w.Write(faction);
+            w.Write(on);
+        }
     }
 
     /// <summary>
@@ -99,6 +129,8 @@ public sealed class StaminaBook
     public void Read(Stream stream)
     {
         _sleepers.Clear();
+        _options.Clear();
+        Options = new Dictionary<int, bool>();
         SleepWhenTired = SleepWhenTiredByDefault;
         using var r = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
         int version = r.ReadInt32();
@@ -118,6 +150,17 @@ public sealed class StaminaBook
         }
 
         if (version >= 3) SleepWhenTired = r.ReadBoolean();
+        if (version >= 8) ReadOptions(r);
+    }
+
+    /// <summary>
+    /// Reads what layout 8 adds: the option per faction.
+    /// </summary>
+    void ReadOptions(BinaryReader r)
+    {
+        int count = r.ReadInt32();
+        for (int k = 0; k < count; k++) _options[r.ReadInt32()] = r.ReadBoolean();
+        Options = new Dictionary<int, bool>(_options);
     }
 
     /// <summary>
@@ -141,6 +184,13 @@ public sealed class StaminaBook
     public void Hash(ref StateHasher hasher)
     {
         hasher.Add(SleepWhenTired);
+        hasher.Add(_options.Count);
+        foreach (var (faction, on) in _options)
+        {
+            hasher.Add(faction);
+            hasher.Add(on);
+        }
+
         hasher.Add(_sleepers.Count);
         foreach (var (id, sleeper) in _sleepers)
         {

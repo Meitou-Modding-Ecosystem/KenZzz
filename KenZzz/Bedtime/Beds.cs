@@ -120,27 +120,33 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
         option && sleeper.AutoBed is not null && Rested(cold, sleeper);
 
     /// <summary>
-    /// The bed filter's answer: the game's, except that the search <see cref="Send"/> runs with Pay for beds on also takes a bed the player can rent
-    /// now (rent already paid, or money enough).
+    /// The bed filter's answer: the game's, except that the search <see cref="Send"/> runs with Pay for beds on also takes a bed the sleeper's
+    /// faction can rent now (rent already paid, or money enough).
     /// </summary>
     public bool Allows(World world, in BedAsk ask)
     {
         if (ask.Allowed || !settings.PayForBeds || ask.Sleeper != _asking || _asking.IsNone) return ask.Allowed;
-        return Rentable(world, ask.Bed);
+        return FactionOf(world, ask.Sleeper) is >= 0 and var faction && Rentable(world, ask.Bed, faction);
     }
 
     /// <summary>
-    /// Whether the player can sleep in <paramref name="bedId"/> for rent now.
+    /// The faction of the character <paramref name="who"/>, or -1 when it is gone.
     /// </summary>
-    static bool Rentable(World world, string bedId)
+    static int FactionOf(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold ? cold.Faction : -1;
+
+    /// <summary>
+    /// Whether <paramref name="faction"/> can sleep in <paramref name="bedId"/> for rent now: priced for that faction, paid from its own money.
+    /// </summary>
+    public static bool Rentable(World world, string bedId, int faction)
     {
         if (world.SystemOf<BedSystem>() is not { } beds || world.Fixtures.Find(bedId) is not { } bed) return false;
 
-        int cost = beds.Cost(world, bed, world.Player.Faction);
+        int cost = beds.Cost(world, bed, faction);
         if (cost <= 0) return false;
 
         bool paid = beds.RentPaid.Any(p => p.Key == bedId && world.GameHours - p.Value < beds.Settings.RentHours);
-        return paid || world.Player.Money >= cost;
+        return paid || Network.Played.Money(world, faction) >= cost;
     }
 
     /// <summary>

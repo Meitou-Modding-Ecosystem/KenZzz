@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.14.0",
+    "lines": [
+      "Multiplayer: each player's faction has its own Auto-Sleep option, joined players see the Awake and Asleep lines, and inn rent comes out of the sleeper's own faction's money.",
+      "Needs Meitou 0.28.0 or newer."
+    ]
+  },
+  {
     "version": "0.13.0",
     "lines": [
       "KenZzz now speaks all nine of Kenshi's languages: settings, the stamina meter, sleep effects, the Auto-Sleep option and every bark."
