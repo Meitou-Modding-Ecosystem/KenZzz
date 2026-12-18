@@ -1,11 +1,13 @@
 using System.Numerics;
 using KenZzz.Effects;
+using System.Reflection;
 using KenZzz.Stamina;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Locks;
+using Meitou.Simulation.Player;
 
 namespace KenZzz.Tests;
 
@@ -49,7 +51,28 @@ public static class TestWorld
     {
         RegisterEffects();
         var world = new World(new WorldSettings(), new OpenGroundWalkability((_, _) => 0));
+        world.Player.Faction = Host;
         return (world, new StaminaSystem(settings ?? new KenZzzSettings(), meter: null, bedClip: (_, _) => clip));
+    }
+
+    /// <summary>
+    /// The host's faction in a test world; <see cref="Cold"/>'s characters are of it.
+    /// </summary>
+    public const int Host = 0;
+
+    /// <summary>
+    /// Adds a clan playing faction <paramref name="faction"/> with a seat of its own (the engine's internal roster calls, as a joined player's
+    /// founding does); returns the seat's number.
+    /// </summary>
+    public static int AddClan(World world, int faction)
+    {
+        var roster = typeof(PlayerRoster);
+        var add = roster.GetMethod("AddFaction", BindingFlags.Instance | BindingFlags.NonPublic, [typeof(int)])
+            ?? throw new InvalidOperationException("PlayerRoster.AddFaction(int) is gone: update the test's clan setup.");
+        var clan = (PlayerFaction)add.Invoke(world.Players, [faction])!;
+        var addSeat = roster.GetMethod("AddSeat", BindingFlags.Instance | BindingFlags.NonPublic, [typeof(PlayerFaction)])
+            ?? throw new InvalidOperationException("PlayerRoster.AddSeat(PlayerFaction) is gone: update the test's seat setup.");
+        return ((PlayerSeat)addSeat.Invoke(world.Players, [clan])!).Id;
     }
 
     /// <summary>

@@ -1,13 +1,15 @@
 using GutenStructure.Localisation;
+using KenZzz.Network;
 using Meitou.Game.Ui;
 
 namespace KenZzz.Bedtime;
 
 /// <summary>
-/// The Auto-Sleep tick button on the squad overview's AI tab (docs/kenzzz.md "Auto-Sleep"), for the player's whole faction as the
-/// game's own options are. A press queues <see cref="SleepWhenTiredCommand"/>; the system applies and saves it.
+/// The Auto-Sleep tick button on the squad overview's AI tab (docs/kenzzz.md "Auto-Sleep"), for the viewer's whole faction as the game's own
+/// options are. It shows the option the shown snapshot's <see cref="KenZzzView"/> holds for the viewer's faction; a press queues
+/// <see cref="SleepWhenTiredCommand"/>, which the server's system applies and saves.
 /// </summary>
-public sealed class SleepOptionUi(SleepWhenTiredView view)
+public sealed class SleepOptionUi
 {
     /// <summary>
     /// The button's caption.
@@ -26,11 +28,11 @@ public sealed class SleepOptionUi(SleepWhenTiredView view)
     public void Register(UiRegistration registration) => registration.AddSquadAiOptions(Options);
 
     /// <summary>
-    /// The tab's option: ticked as published, its press asking for the other value.
+    /// The tab's option: ticked as published for the viewer's faction, its press asking for the other value.
     /// </summary>
     public IEnumerable<UiSquadAiOption> Options(UiSquadAiContext context)
     {
-        bool on = view.On;
+        bool on = KenZzzView.In(context.Snapshot).SleepsWhenTired(context.Snapshot.Viewer.Faction);
         yield return new UiSquadAiOption(Caption, Tooltip, on, () => context.Enqueue(new SleepWhenTiredCommand(!on) { Tick = context.Tick }));
     }
 }
