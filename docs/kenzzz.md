@@ -125,6 +125,16 @@ In a shared game only the server runs the stamina system; a joined player's game
 Filled by stamina; its number is stamina rounded up. The tooltip names how the character feels: Rested (80 and up), Awake (41 to 79), Drowsy
 (21 to 40), Weary (6 to 20), Spent (5 or less).
 
+## For other mods
+
+`KenZzz.KenZzzApi` (static, `Version` 1) is read by reflection, never through an assembly reference, so a mod works with or without KenZzz in
+either load order. Each method takes `(World, CharacterId)`, answers for the running world, and gives null or false when it runs no KenZzz:
+
+- `Stamina`: 0 to 100, null for one KenZzz doesn't track.
+- `WantsInBed`: its faction's Auto-Sleep is on and its stamina calls for bed now (the line in Auto-Sleep). A mod that orders the character
+  should give no orders while it holds, since Auto-Sleep sends only a member with no order queued.
+- `SentToBed`: Auto-Sleep sent it to bed and it is on its way or lying there. An order would replace the trip or get it up.
+
 ## Settings
 
 | Setting | Default | Range |
