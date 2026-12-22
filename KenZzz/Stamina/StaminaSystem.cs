@@ -188,6 +188,38 @@ public sealed class StaminaSystem(KenZzzSettings settings, ModMeter? meter, RngP
         if (HealCheats.AutoHeals(world, cold)) sleeper.Stamina = StaminaRates.Full;
     }
 
+    #region Readings for other mods
+
+    /// <summary>
+    /// The stamina of the character <paramref name="who"/> (0 to 100), or null when it is gone or not tracked (it does not tire, or was not looked at
+    /// yet).
+    /// </summary>
+    public float? StaminaOf(World world, CharacterId who) => SleeperOf(world, who)?.Stamina;
+
+    /// <summary>
+    /// Whether Auto-Sleep wants <paramref name="who"/> in bed now: its faction's option on and its stamina at or under the Sleep by Day line in
+    /// daytime, or under the night line after dark (<see cref="Beds.Sleepy"/>). Whether it can get there (a free bed, no order queued) is left out.
+    /// </summary>
+    public bool WantsInBed(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } cold
+        && Book.SleepsWhenTired(cold.Faction) && SleeperOf(world, who) is { } sleeper
+        && Beds.Sleepy(world, sleeper, settings.SleepAtNight, settings.SleepByDay);
+
+    /// <summary>
+    /// Whether Auto-Sleep sent <paramref name="who"/> to bed and it is on its way there or lying in it.
+    /// </summary>
+    public bool SentToBed(World world, CharacterId who) => SleeperOf(world, who)?.AutoBed is not null;
+
+    /// <summary>
+    /// The record of <paramref name="who"/>, or null when it has no lasting id or none is kept.
+    /// </summary>
+    Sleeper? SleeperOf(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { LastingId.IsNone: false } cold
+            ? Book.Find(cold.LastingId)
+            : null;
+
+    #endregion
+
     /// <summary>
     /// Whether the character with <paramref name="cold"/> data tires: never a robot; an animal only with <see cref="KenZzzSettings.Animals"/>;
     /// anyone outside the player's faction only with <see cref="KenZzzSettings.Npcs"/>.

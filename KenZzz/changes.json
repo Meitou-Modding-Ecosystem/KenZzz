@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.15.0",
+    "lines": [
+      "Other mods can now see your people's stamina and when they need bed, so Open Arms overseers stay home when tired and leave Auto-Sleep to put them to bed."
+    ]
+  },
+  {
     "version": "0.14.0",
     "lines": [
       "Multiplayer: each player's faction has its own Auto-Sleep option, joined players see the Awake and Asleep lines, and inn rent comes out of the sleeper's own faction's money.",
