@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.15.1",
+    "lines": [
+      "Auto-Sleep with Pay for beds goes by the rent your own faction paid, so a clan sleeps in the inn bed it already rented and is no longer sent to beds only the host paid for.",
+      "Needs Meitou 0.29.0 or newer."
+    ]
+  },
+  {
     "version": "0.15.0",
     "lines": [
       "Other mods can now see your people's stamina and when they need bed, so Open Arms overseers stay home when tired and leave Auto-Sleep to put them to bed."
