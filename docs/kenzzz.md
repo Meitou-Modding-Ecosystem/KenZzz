@@ -111,7 +111,8 @@ In a shared game only the server runs the stamina system; a joined player's game
   shown snapshot, the tab for the viewer's faction (`WorldSnapshot.Viewer`).
 - The Auto-Sleep press (`SleepWhenTiredCommand`) is registered with `RegisterCommand` as `kenzzz:auto-sleep`; the server takes it from any seat
   that plays a faction and sets that faction's option.
-- Rent and Auto heal are the sleeper's own faction's. Both APIs and `Viewer` need Meitou 0.28.0 (apiVersion 9).
+- Rent and Auto heal are the sleeper's own faction's. Both APIs and `Viewer` need Meitou 0.28.0 (apiVersion 9); the rent each faction paid
+  (`BedSystem.RentPaidByFaction`) needs 0.29.0, the floor.
 
 ## Who tires
 

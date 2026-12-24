@@ -7,6 +7,7 @@ using Meitou.Simulation;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Player;
+using Meitou.Simulation.Population;
 using static KenZzz.Tests.TestWorld;
 
 namespace KenZzz.Tests;
@@ -153,6 +154,36 @@ public sealed class BedtimeTests
         Assert.True(system.Allows(world, new BedAsk(0, sleeper, "bed", "house", 2, Allowed: true)));
         Assert.False(system.Allows(world, new BedAsk(0, sleeper, "bed", "house", 2, Allowed: false)));
     }
+
+    [Fact]
+    public void A_clans_own_paid_rent_lets_it_take_the_bed_without_money()
+    {
+        var world = NewWorld().World;
+        AddClan(world, RentingClan);
+        var beds = new BedSystem(PopulationData.Create(new Meitou.Data.GameDatabase(), []));
+        beds.SetRentPaid("inn-bed", RentingClan, world.GameHours);
+
+        Assert.True(Beds.Affords(world, beds, "inn-bed", RentingClan, cost: 10));
+        Assert.False(Beds.Affords(world, beds, "other-bed", RentingClan, cost: 10));
+    }
+
+    [Fact]
+    public void Rent_another_faction_paid_does_not_let_a_broke_clan_take_the_bed()
+    {
+        var world = NewWorld().World;
+        AddClan(world, RentingClan);
+        world.Player.Money = 1000;
+        var beds = new BedSystem(PopulationData.Create(new Meitou.Data.GameDatabase(), []));
+        beds.SetRentPaid("inn-bed", Host, world.GameHours);
+
+        Assert.True(Beds.Affords(world, beds, "inn-bed", Host, cost: 10));
+        Assert.False(Beds.Affords(world, beds, "inn-bed", RentingClan, cost: 10));
+    }
+
+    /// <summary>
+    /// A clan's faction in the rent tests.
+    /// </summary>
+    const int RentingClan = 5;
 
     #endregion
 

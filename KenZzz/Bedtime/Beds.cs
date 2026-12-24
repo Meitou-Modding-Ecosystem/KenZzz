@@ -143,9 +143,17 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
         if (world.SystemOf<BedSystem>() is not { } beds || world.Fixtures.Find(bedId) is not { } bed) return false;
 
         int cost = beds.Cost(world, bed, faction);
-        if (cost <= 0) return false;
+        return cost > 0 && Affords(world, beds, bedId, faction, cost);
+    }
 
-        bool paid = beds.RentPaid.Any(p => p.Key == bedId && world.GameHours - p.Value < beds.Settings.RentHours);
+    /// <summary>
+    /// Whether <paramref name="faction"/> can pay <paramref name="cost"/> for <paramref name="bedId"/> now: its own rent for the bed still runs (the
+    /// bed system keeps each faction's payments apart), or its own money covers it.
+    /// </summary>
+    public static bool Affords(World world, BedSystem beds, string bedId, int faction, int cost)
+    {
+        bool paid = beds.RentPaidByFaction.Any(p => p.Key.Bed == bedId && p.Key.Faction == faction
+            && world.GameHours - p.Value < beds.Settings.RentHours);
         return paid || Network.Played.Money(world, faction) >= cost;
     }
 
