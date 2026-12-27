@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.15.2",
+    "lines": [
+      "KenZzz now speaks Ukrainian, the language Meitou adds to Kenshi's nine."
+    ]
+  },
+  {
     "version": "0.15.1",
     "lines": [
       "Auto-Sleep with Pay for beds goes by the rent your own faction paid, so a clan sleeps in the inn bed it already rented and is no longer sent to beds only the host paid for.",
