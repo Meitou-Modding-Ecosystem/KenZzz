@@ -5,6 +5,8 @@ using Meitou.Simulation;
 using Meitou.Data.Gameplay;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Player;
+using Meitou.Simulation.Bodies;
+using Meitou.Data.Gameplay.Bodies;
 
 namespace KenZzz.Bedtime;
 
@@ -52,13 +54,14 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
 
     /// <summary>
     /// Whether the member with <paramref name="sleeper"/> should be sent to bed now: the option on, a player character <see cref="Sleepy"/>, awake,
-    /// on its feet and free, with no order of the player's queued, not in a bed or cage, and not sent within <see cref="RetryHours"/>.
+    /// on its feet and free, with no order of the player's queued, not in a bed or cage, able to leave a bed again (<see cref="MissingLeg"/>), and
+    /// not sent within <see cref="RetryHours"/>.
     /// </summary>
     public static bool Due(World world, CharacterCold cold, Sleeper sleeper, bool option, float atNight = 0, float byDay = SendAt)
     {
         if (!option || !cold.IsPlayer || !Sleepy(world, sleeper, atNight, byDay) || cold.OrderQueue.Count > 0) return false;
         if (cold.InCombat || cold.InSomething != HeldState.None || !cold.Carrying.IsNone || !cold.CarriedBy.IsNone) return false;
-        if (cold.Medical is not { Incapacitated: false }) return false;
+        if (cold.Medical is not { Incapacitated: false } medical || MissingLeg(medical)) return false;
         return world.GameHours - sleeper.SentAt >= RetryHours;
     }
 
@@ -158,15 +161,43 @@ public sealed class Beds(KenZzzSettings settings, FactionRelations? relations)
     }
 
     /// <summary>
-    /// Whether the member with <paramref name="sleeper"/> should get up now: a player character lying in a bed, awake, at full stamina and healed
-    /// as far as the game's own bed rules ask.
+    /// Whether the member with <paramref name="sleeper"/> should get up now: a player character lying in a bed, awake, at full stamina and
+    /// <see cref="Healed"/>.
     /// </summary>
     public static bool Rested(CharacterCold cold, Sleeper sleeper)
     {
         if (!cold.IsPlayer || cold.InSomething != HeldState.Bed || sleeper.Stamina < StaminaRates.Full) return false;
         if (cold is not { Medical: { Incapacitated: false } medical, Race: { } race }) return false;
-        return race.IsRobot || medical.RestedLevel(race, HealedSlack) > HealedPast;
+        return race.IsRobot || Healed(medical, race);
     }
+
+    /// <summary>
+    /// Whether every part the bed can still heal is healed as far as the game's own bed rules ask (its rested level, medical <c>+0xb0</c>, above
+    /// <see cref="HealedPast"/>, a part within <see cref="HealedSlack"/> of its maximum counting as full). A crushed limb never heals and a part
+    /// without a maximum has nothing to heal: counted, as the game's rested level does, they kept a crippled member in bed for good (#95).
+    /// </summary>
+    public static bool Healed(MedicalState medical, RaceData race)
+    {
+        float level = 100;
+        foreach (var p in medical.Parts)
+        {
+            if (p.IsRobotic(race) || p.Limb == LimbState.Crushed || p.MaxHp <= 0) continue;
+
+            float rest = p.Flesh - p.Stun;
+            if (rest > p.MaxHp - HealedSlack) continue;
+
+            if (100f / p.MaxHp * rest < level) level = rest;
+        }
+
+        return level * 0.01f > HealedPast;
+    }
+
+    /// <summary>
+    /// Whether a leg is cut off or crushed with no prosthetic fitted. The game never lets such a character leave a bed on its own, not even on an
+    /// order, until someone lifts it out (as the original, MeitouClient docs/game/ai-tasks.md), so Auto-Sleep does not put it in one (#95).
+    /// </summary>
+    public static bool MissingLeg(MedicalState medical) =>
+        medical.Parts.Any(p => p.IsLeg && p.Limb is LimbState.Stump or LimbState.Crushed);
 
     /// <summary>
     /// Gets the member in <paramref name="slot"/> up where it lies (the player's move order to its own spot; a sleeper given one gets up).
