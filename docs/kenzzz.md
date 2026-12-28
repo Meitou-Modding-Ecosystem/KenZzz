@@ -69,7 +69,8 @@ off, they do neither.
 Going to bed: every update, a player character at or below the line (below) that is awake, on its feet, not fighting, carrying or carried, not
 in a bed or cage and has no order of the player's queued is sent to the best free bed the game's own bed search finds
 (`FixtureRegistry.FindBed`), through the player's own Sleep order (`World.GiveOrder` with `TaskType.UseBed`). So walking, rent, power and lying
-in are the game's. A member working a job is sent too; its job list is not touched, so it picks up again once up. Two members are never sent to
+in are the game's. A member working a job is sent too; its job list is not touched, so it picks up again once up. A member with a leg cut off or
+crushed and no prosthetic is never sent: the game, as the original, lets it leave a bed only when someone lifts it out. Two members are never sent to
 the same bed in one update, and one that did not get there is sent again after a game hour.
 
 The line: in daytime (`World.Daytime`) **Sleep by Day** (0 to 100, default 20, Weary); at 0 nobody is sent to bed in daytime, so people stay up
@@ -77,7 +78,7 @@ until dark (collapse still applies). After dark, the higher of 20 (Weary) and Sl
 further: a member below it is sent to bed the same way, and at 0 it adds nothing. With Auto-Sleep off neither does anything.
 
 Getting up: a member Auto-Sleep sent to bed gets up at 100 stamina, by the player's move order to the spot it lies on; one still healing stays
-until the game's own rule counts it healed (rested level above 0.9, a part within 0.5 of its maximum counting as full). Auto-Sleep remembers the
+until the game's own rule counts it healed (rested level above 0.9, a part within 0.5 of its maximum counting as full, a crushed limb, which never heals, left out). Auto-Sleep remembers the
 bed while the member walks there (its front order is that Sleep order) or lies in a bed, and forgets it once neither holds, so a member the
 player orders to bed, or whose trip to bed the player replaced with another order, sleeps until the player gets it up.
 

@@ -2,8 +2,10 @@ using System.Reflection;
 using KenZzz.Bedtime;
 using KenZzz.Network;
 using KenZzz.Stamina;
+using Meitou.Data.Gameplay.Bodies;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Player;
@@ -198,6 +200,62 @@ public sealed class BedtimeTests
         Assert.False(Beds.Rested(Cold(held: HeldState.Bed, inWhat: "bed"), new Sleeper { Stamina = 99.5f }));
         Assert.False(Beds.Rested(Cold(), full));
         Assert.False(Beds.Rested(Cold(player: false, held: HeldState.Bed, inWhat: "bed"), full));
+    }
+
+    [Fact]
+    public void A_crushed_limb_does_not_keep_a_rested_member_in_bed()
+    {
+        var full = new Sleeper { Stamina = StaminaRates.Full };
+        var crippled = Cold(held: HeldState.Bed, inWhat: "bed");
+        crippled.Medical = Body(arm: LimbState.Crushed, armFlesh: -80);
+
+        Assert.True(Beds.Rested(crippled, full));
+    }
+
+    [Fact]
+    public void A_limb_still_healing_keeps_a_member_in_bed()
+    {
+        var full = new Sleeper { Stamina = StaminaRates.Full };
+        var hurt = Cold(held: HeldState.Bed, inWhat: "bed");
+        hurt.Medical = Body(arm: LimbState.Original, armFlesh: 40);
+
+        Assert.False(Beds.Rested(hurt, full));
+    }
+
+    [Fact]
+    public void A_member_missing_a_leg_is_not_sent_to_bed()
+    {
+        var world = NewWorld().World;
+        world.Daytime = false;
+        var sleeper = new Sleeper { Stamina = 10 };
+        var crushed = Cold();
+        crushed.Medical = Body(leg: LimbState.Crushed);
+        var cut = Cold();
+        cut.Medical = Body(leg: LimbState.Stump);
+        var lostArm = Cold();
+        lostArm.Medical = Body(arm: LimbState.Crushed, armFlesh: -80);
+
+        Assert.False(Beds.Due(world, crushed, sleeper, option: true));
+        Assert.False(Beds.Due(world, cut, sleeper, option: true));
+        Assert.True(Beds.Due(world, lostArm, sleeper, option: true));
+    }
+
+    /// <summary>
+    /// A body of one arm and one leg at full health but for the limb states and the arm's flesh given.
+    /// </summary>
+    static MedicalState Body(LimbState arm = LimbState.Original, float armFlesh = 100, LimbState leg = LimbState.Original)
+    {
+        var armPart = new HealthPart(new BodyPartTemplate { StringId = "arm", Type = BodyPartType.Arm, CollapsePart = 4 }, 10, 100)
+        {
+            Flesh = armFlesh,
+            Limb = arm,
+        };
+        var legPart = new HealthPart(new BodyPartTemplate { StringId = "leg", Type = BodyPartType.Leg, CollapsePart = 0x10 }, 10, 100)
+        {
+            Limb = leg,
+        };
+        legPart.Flesh = legPart.MaxHp;
+        return new MedicalState([armPart, legPart]);
     }
 
     [Fact]
