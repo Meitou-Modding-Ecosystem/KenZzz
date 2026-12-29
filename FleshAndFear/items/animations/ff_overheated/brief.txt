@@ -1,0 +1,7 @@
+ff_overheated
+
+Standing bent a little, wiping the brow, breathing hard.
+Loop, one round about 4 s.
+
+Files to put here: ff_overheated_male.skeleton and ff_overheated_female.skeleton (one alone serves both).
+The clip inside each must be named ff_overheated.

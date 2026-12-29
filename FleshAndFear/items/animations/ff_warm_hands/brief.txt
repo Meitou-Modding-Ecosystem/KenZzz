@@ -1,0 +1,7 @@
+ff_warm_hands
+
+Standing at a fire, holding out and rubbing both hands.
+Loop, one round about 4 s.
+
+Files to put here: ff_warm_hands_male.skeleton and ff_warm_hands_female.skeleton (one alone serves both).
+The clip inside each must be named ff_warm_hands.

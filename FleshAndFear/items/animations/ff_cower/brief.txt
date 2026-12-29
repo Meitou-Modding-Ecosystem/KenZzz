@@ -1,0 +1,7 @@
+ff_cower
+
+Crouched, arms over the head, rocking a little.
+Loop, one round about 3 s.
+
+Files to put here: ff_cower_male.skeleton and ff_cower_female.skeleton (one alone serves both).
+The clip inside each must be named ff_cower.

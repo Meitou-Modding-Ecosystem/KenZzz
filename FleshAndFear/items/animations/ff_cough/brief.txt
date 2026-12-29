@@ -1,0 +1,7 @@
+ff_cough
+
+Standing, coughs into a fist.
+Plays once, about 2 s.
+
+Files to put here: ff_cough_male.skeleton and ff_cough_female.skeleton (one alone serves both).
+The clip inside each must be named ff_cough.

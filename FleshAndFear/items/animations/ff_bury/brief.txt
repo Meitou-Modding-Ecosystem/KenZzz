@@ -1,0 +1,7 @@
+ff_bury
+
+Digging and filling a grave with a shovel, working downward.
+Loop, one round about 4 s.
+
+Files to put here: ff_bury_male.skeleton and ff_bury_female.skeleton (one alone serves both).
+The clip inside each must be named ff_bury.

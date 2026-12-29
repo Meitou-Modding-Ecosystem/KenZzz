@@ -1,0 +1,7 @@
+ff_freeze
+
+Standing locked in fear, shoulders up, small shaking.
+Loop, one round about 3 s.
+
+Files to put here: ff_freeze_male.skeleton and ff_freeze_female.skeleton (one alone serves both).
+The clip inside each must be named ff_freeze.

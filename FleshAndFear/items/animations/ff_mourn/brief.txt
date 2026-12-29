@@ -1,0 +1,7 @@
+ff_mourn
+
+Standing at a grave, head bowed, hands folded.
+Loop, one round about 5 s.
+
+Files to put here: ff_mourn_male.skeleton and ff_mourn_female.skeleton (one alone serves both).
+The clip inside each must be named ff_mourn.

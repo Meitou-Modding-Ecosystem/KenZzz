@@ -1,0 +1,7 @@
+ff_comfort
+
+Standing, lays a hand on the shoulder of someone in front.
+Plays once, about 4 s.
+
+Files to put here: ff_comfort_male.skeleton and ff_comfort_female.skeleton (one alone serves both).
+The clip inside each must be named ff_comfort.

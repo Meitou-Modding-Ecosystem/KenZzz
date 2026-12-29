@@ -1,0 +1,7 @@
+ff_shiver
+
+Standing, arms wrapped round the body, shaking from cold.
+Loop, one round about 2 s.
+
+Files to put here: ff_shiver_male.skeleton and ff_shiver_female.skeleton (one alone serves both).
+The clip inside each must be named ff_shiver.

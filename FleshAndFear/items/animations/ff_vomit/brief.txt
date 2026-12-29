@@ -1,0 +1,7 @@
+ff_vomit
+
+Doubles over, hands on knees, retches twice, wipes the mouth.
+Plays once, about 4 s.
+
+Files to put here: ff_vomit_male.skeleton and ff_vomit_female.skeleton (one alone serves both).
+The clip inside each must be named ff_vomit.

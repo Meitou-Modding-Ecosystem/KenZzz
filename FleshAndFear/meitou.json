@@ -1,0 +1,13 @@
+{
+  "id": "fleshandfear",
+  "version": "0.1.0",
+  "apiVersion": 9,
+  "gameVersion": ">=0.57.0",
+  "assemblies": [
+    "FleshAndFear.dll"
+  ],
+  "entry": "FleshAndFear.FleshAndFearMod",
+  "characterSurface": {
+    "file": "items/shaders/frost.glsl"
+  }
+}

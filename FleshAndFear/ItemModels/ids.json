@@ -1,0 +1,19 @@
+{
+  "blocks": {
+    "canteen": 0,
+    "cloth": 14,
+    "dead-arm-1": 1,
+    "dead-arm-2": 2,
+    "dead-arm-3": 3,
+    "dead-leg-1": 4,
+    "dead-leg-2": 5,
+    "dead-leg-3": 6,
+    "ice-arm-1": 7,
+    "ice-arm-2": 8,
+    "ice-arm-3": 9,
+    "ice-leg-1": 10,
+    "ice-leg-2": 11,
+    "ice-leg-3": 12,
+    "tea": 13
+  }
+}

@@ -1,0 +1,7 @@
+ff_stumble
+
+Running, trips, catches the fall on both hands, gets up again.
+Plays once, about 2 s.
+
+Files to put here: ff_stumble_male.skeleton and ff_stumble_female.skeleton (one alone serves both).
+The clip inside each must be named ff_stumble.

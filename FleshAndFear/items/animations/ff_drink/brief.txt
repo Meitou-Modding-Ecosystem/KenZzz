@@ -1,0 +1,7 @@
+ff_drink
+
+Standing, lifts a flask in the right hand to the mouth, drinks, lowers it.
+Plays once, about 3 s.
+
+Files to put here: ff_drink_male.skeleton and ff_drink_female.skeleton (one alone serves both).
+The clip inside each must be named ff_drink.

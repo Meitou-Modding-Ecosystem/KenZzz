@@ -82,6 +82,19 @@
     <Message Importance="high" Text="Deployed @(PlayMod->'%(ModName)', ', ') to $(KenshiModsDir)" />
   </Target>
 
+  <!-- A mod's items folder (icons, animations), copied whole as the release package does. -->
+  <Target Name="PlayDeployItems" AfterTargets="PlayDeploy" DependsOnTargets="PlayFindMods" Condition="'$(PlayDeploy)' == 'true'">
+    <ItemGroup>
+      <_PlayItemsFolder Include="@(PlayMod->'%(RootDir)%(Directory)items')" />
+      <_PlayItemsFolder Remove="@(_PlayItemsFolder)" Condition="!Exists('%(Identity)')" />
+    </ItemGroup>
+    <CreateItem Include="%(_PlayItemsFolder.Identity)/**/*" AdditionalMetadata="ModName=%(_PlayItemsFolder.ModName)" Condition="'@(_PlayItemsFolder)' != ''">
+      <Output TaskParameter="Include" ItemName="_PlayItem" />
+    </CreateItem>
+    <Copy SourceFiles="@(_PlayItem)" DestinationFiles="@(_PlayItem->'$(KenshiModsDir)%(ModName)/items/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" Condition="'@(_PlayItem)' != ''" />
+  </Target>
+
   <!-- The locked frameworks' release folders, copied whole (assembly, symbols, manifest, .mod) beside the mods. -->
   <Target Name="PlayDeployFrameworks" AfterTargets="PlayDeploy" DependsOnTargets="MeitouResolveFrameworks" Condition="'$(PlayDeploy)' == 'true'">
     <ItemGroup>
