@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.15.3",
+    "lines": [
+      "Auto-Sleep gets people with a crushed limb up again once rested, and no longer puts anyone missing a leg to bed, since they cannot climb out without help."
+    ]
+  },
+  {
     "version": "0.15.2",
     "lines": [
       "KenZzz now speaks Ukrainian, the language Meitou adds to Kenshi's nine."
